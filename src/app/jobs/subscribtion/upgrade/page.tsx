@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, type CSSProperties } from 'react'
+import { Suspense, useMemo, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { ArrowRight, Info, LogOut, Sparkles } from 'lucide-react'
 
@@ -37,7 +37,7 @@ const AVATAR_TONES = [
   { bg: 'var(--color-linkedin-bg)', fg: 'var(--color-linkedin)', ring: 'rgba(10, 102, 194, 0.16)' },
 ]
 
-export default function UpgradePage() {
+function UpgradeContent() {
   const searchParams = useSearchParams()
   const plan = searchParams.get('plan') || 'Pro'
   const [cycle, setCycle] = useState<Cycle>('quarterly')
@@ -198,5 +198,13 @@ export default function UpgradePage() {
         </div>
       </main>
     </div>
+  )
+}
+
+export default function UpgradePage() {
+  return (
+    <Suspense fallback={null}>
+      <UpgradeContent />
+    </Suspense>
   )
 }
