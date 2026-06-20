@@ -3,7 +3,7 @@ import '../tokens.css'
 import '../style.css'
 
 export const metadata: Metadata = {
-  title: 'JobNova — AI Career Intelligence',
+  title: 'JobNova — AI That Finds Jobs and Applies For You',
   description: 'The new way talent meets opportunity in the AI era. Navigate your career rise with effortless intelligence.',
 }
 
