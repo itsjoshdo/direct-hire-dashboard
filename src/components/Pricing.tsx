@@ -26,7 +26,13 @@ const plans: Plan[] = [
     original: { monthly: '', quarterly: '$9.99/monthly' },
     billing:  { monthly: '', quarterly: 'BILLED QUARTERLY, $20.99' },
     cta: 'dark',
-    features: ['50 Auto Apply per month', '10 Resume Credits'],
+    features: [
+      '50 auto-apply applications per month',
+      'AI Custom Resume Generation (10 credits)',
+      'Daily personalized job alert emails',
+      'Standard job filtering and matching',
+      'Quality customer support',
+    ],
   },
   {
     name: 'Pro',
@@ -36,7 +42,15 @@ const plans: Plan[] = [
     original: { monthly: '', quarterly: '$25.99/monthly' },
     billing:  { monthly: '', quarterly: 'BILLED QUARTERLY, $47.99' },
     cta: 'primary',
-    features: ['150 Auto Apply per month', '50 Resume Credits'],
+    features: [
+      'Everything in Basic',
+      '150 auto-apply applications per month',
+      'AI Custom Resume Generation (50 credits)',
+      'Premium AI powered job matching with scores',
+      'Recommend the most relevant jobs to you',
+      'Early access to hidden job opportunities',
+      'Dedicated customer support manager',
+    ],
   },
   {
     name: 'Pro+',
@@ -46,22 +60,22 @@ const plans: Plan[] = [
     original: { monthly: '', quarterly: '$59.99/monthly' },
     billing:  { monthly: '', quarterly: 'BILLED QUARTERLY, $89.99' },
     cta: 'dark',
-    features: ['300 Auto Apply per month', '150 Resume Credits'],
+    features: ['Everything in Basic and Pro', '300 auto-apply applications per month', 'AI Custom Resume Generation (150 credits)', '[need to add more later...]'],
   },
 ]
 
 const checkSrc = '/img/Check.svg'
 
 export default function Pricing() {
-  const [billing, setBilling] = useState<Billing>('monthly')
-  const amountPeriodLabel = billing === 'monthly' ? '/Month' : '/quarter'
+  const [billing, setBilling] = useState<Billing>('quarterly')
+  const amountPeriodLabel = billing === 'monthly' ? '/month' : '/month'
 
   return (
     <section className="pricing" id="pricing">
       <div className="container">
 
-        <div className="section-header section-header--center">
-          <p className="section-label">✦ Pricing</p>
+        <div className="section-header section-header--center scroll-fade">
+          <p className="section-label">Pricing</p>
           <h2 className="section-title">
             We've got a plan that's{' '}
             <span className="text-accent-underline">Perfect</span>{' '}
@@ -72,7 +86,7 @@ export default function Pricing() {
           </p>
         </div>
 
-        <div className="pricing-toggle">
+        <div className="pricing-toggle scroll-fade">
           <button
             className={`toggle-btn${billing === 'monthly' ? ' toggle-btn--active' : ''}`}
             onClick={() => setBilling('monthly')}
@@ -123,7 +137,6 @@ export default function Pricing() {
 
               <div className="plan-features">
                 <p className="plan-features-label">Features</p>
-                <p className="plan-features-note">Everything in our free plan plus...</p>
                 <ul className="plan-list">
                   {plan.features.map((f) => (
                     <li key={f}>

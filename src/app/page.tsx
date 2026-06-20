@@ -1,7 +1,7 @@
 import Nav from '@/components/Nav'
 import ScrollObserver from '@/components/ScrollObserver'
 import Hero from '@/components/Hero'
-import Why from '@/components/Why'
+import Problem from '@/components/Problem'
 import Features from '@/components/Features'
 import Pricing from '@/components/Pricing'
 import Testimonials from '@/components/Testimonials'
@@ -15,7 +15,7 @@ export default function Page() {
       <ScrollObserver />
       <Nav />
       <Hero />
-      <Why />
+      <Problem />
       <Features />
       <Pricing />
       <Testimonials />

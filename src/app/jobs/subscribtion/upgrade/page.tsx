@@ -203,7 +203,7 @@ function UpgradeContent() {
 
 export default function UpgradePage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense>
       <UpgradeContent />
     </Suspense>
   )
