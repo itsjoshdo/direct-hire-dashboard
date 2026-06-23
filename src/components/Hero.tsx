@@ -53,7 +53,7 @@ export default function Hero() {
     const id = setInterval(() => {
       setToastIdx(i => (i + 1) % TOASTS.length)
       setToastKey(k => k + 1)
-    }, 3200)
+    }, 5000)
     return () => clearInterval(id)
   }, [])
 
@@ -87,7 +87,9 @@ export default function Hero() {
             </div>
           </div>
 
-          <a href="/auth/login" className="cta-btn">Start for Free</a>
+          <a href="/auth/login" className="cta-btn cta-btn--hero">
+            Start for Free <span className="cta-btn-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
 
         {/* Right Visual — Product mockup + floating cards */}

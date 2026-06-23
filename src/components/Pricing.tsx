@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { Sparkles } from 'lucide-react'
 
 type Billing = 'monthly' | 'quarterly'
 
@@ -21,7 +20,7 @@ const plans: Plan[] = [
   {
     name: 'Basic',
     desc: 'For basic features to kickstart your job search efficiency',
-    badge: 'Save 38%',
+    badge: 'Save 30%',
     price:    { monthly: '$9.99',  quarterly: '$6.99' },
     original: { monthly: '', quarterly: '$9.99/monthly' },
     billing:  { monthly: '', quarterly: 'BILLED QUARTERLY, $20.99' },
@@ -109,7 +108,6 @@ export default function Pricing() {
             >
               {plan.popular && (
                 <div className="plan-popular">
-                  <Sparkles size={12} strokeWidth={2.2} />
                   <span>Most Popular{billing === 'quarterly' ? ' (Save 38%)' : ''}</span>
                 </div>
               )}

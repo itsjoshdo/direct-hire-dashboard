@@ -5,12 +5,14 @@ import { memo, useEffect, useRef } from 'react'
 const MIN = 10
 const MAX = 99
 
-// Flip cadence is locked to the hero's cycling "Auto Applied" toast (3200ms in
-// Hero.tsx) so the count and the toast advance together as one heartbeat.
-const TICK_MS = 3200
+// Flip cadence is locked to the hero's cycling "Auto Applied" toast (5000ms in
+// Hero.tsx) so the count and the toast advance together as one heartbeat — offset
+// by OFFSET_MS so the flip lands just after each toast swap, not on top of it.
+const TICK_MS = 5000
+const OFFSET_MS = 500
 
 const DUR = 620 // ms — snappy half-turn reveal + spring settle
-const LIFT = 27 // px the card floats up at the peak of the flip
+const LIFT = 14 // px the card floats up at the peak of the flip
 
 // Memoized + propless so parent re-renders (e.g. the hero's cycling toast) never
 // reconcile over the DOM nodes this component drives imperatively.
@@ -92,8 +94,8 @@ function HeroCounter() {
         [
           { transform: `rotateX(${from}deg) translateY(0)`, easing: 'cubic-bezier(0.5, 0, 0.7, 0.4)' },
           { transform: `rotateX(${from + dir * 90}deg) translateY(-${LIFT}px)`, offset: 0.5, easing: 'cubic-bezier(0.3, 0.6, 0.3, 1)' },
-          { transform: `rotateX(${to + dir * 20}deg) translateY(5px)`, offset: 0.78, easing: 'ease-out' },
-          { transform: `rotateX(${to - dir * 8}deg) translateY(-5px)`, offset: 0.9, easing: 'ease-in-out' },
+          { transform: `rotateX(${to + dir * 10}deg) translateY(3px)`, offset: 0.78, easing: 'ease-out' },
+          { transform: `rotateX(${to - dir * 4}deg) translateY(-3px)`, offset: 0.9, easing: 'ease-in-out' },
           { transform: `rotateX(${to}deg) translateY(0)` },
         ],
         { duration: DUR, fill: 'forwards' },
@@ -130,8 +132,8 @@ function HeroCounter() {
       const shadowAnim = shadow!.animate(
         [
           { transform: 'translateX(-50%) scale(1)', opacity: 0.32 },
-          { transform: 'translateX(-50%) scale(1.3)', opacity: 0.12, offset: 0.5 },
-          { transform: 'translateX(-50%) scale(0.88)', opacity: 0.44, offset: 0.78 },
+          { transform: 'translateX(-50%) scale(1.16)', opacity: 0.18, offset: 0.5 },
+          { transform: 'translateX(-50%) scale(0.94)', opacity: 0.4, offset: 0.78 },
           { transform: 'translateX(-50%) scale(1)', opacity: 0.32 },
         ],
         { duration: DUR, easing: 'ease-in-out' },
@@ -140,10 +142,16 @@ function HeroCounter() {
       running = [cardAnim, outShade, inShade, shadowAnim]
     }
 
-    // Increment by exactly 1 per flip, in lockstep with the toast (TICK_MS).
-    const interval = setInterval(() => change(1), TICK_MS)
+    // Increment by exactly 1 per flip, in lockstep with the toast (TICK_MS) but
+    // started OFFSET_MS late so each flip lands just after the toast swap.
+    let interval: ReturnType<typeof setInterval> | undefined
+    const offset = setTimeout(() => {
+      change(1)
+      interval = setInterval(() => change(1), TICK_MS)
+    }, OFFSET_MS)
 
     return () => {
+      clearTimeout(offset)
       clearInterval(interval)
       running.forEach((a) => a.cancel())
       layers.forEach((l) => l.remove())

@@ -678,24 +678,55 @@ function FeaturePanel({ feature, active }: { feature: Feature; active: boolean }
 
 export default function Features() {
   const [active, setActive] = useState(0)
-  const [started, setStarted] = useState(false)
-  const sectionRef = useRef<HTMLElement>(null)
+  const [subProgress, setSubProgress] = useState(0)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
+  /* Desktop: scroll progress through the tall track pins the panel and drives
+     which of the four steps is active, so all four unfold before the page
+     continues. Mobile (< 860px): the track isn't pinned and steps are tapped. */
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setStarted(true) },
-      { threshold: 0.2 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
+    const isDesktop = () => window.matchMedia('(min-width: 860px)').matches
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const el = scrollRef.current
+      if (!el || !isDesktop()) return
+      const rect = el.getBoundingClientRect()
+      const total = rect.height - window.innerHeight
+      if (total <= 0) return
+      const scrolled = Math.min(Math.max(-rect.top, 0), total)
+      const scaled = (scrolled / total) * FEATURES.length
+      const idx = Math.min(FEATURES.length - 1, Math.floor(scaled))
+      setActive(idx)
+      setSubProgress(Math.min(Math.max(scaled - idx, 0), 1))
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    update()
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [])
 
-  const handleProgressEnd = () => {
-    setActive(prev => (prev + 1) % FEATURES.length)
+  /* On desktop a click scrolls to that step's band (scroll then drives active);
+     on mobile it just selects the step. */
+  const handleItemClick = (i: number) => {
+    const el = scrollRef.current
+    if (el && window.matchMedia('(min-width: 860px)').matches) {
+      const rect = el.getBoundingClientRect()
+      const total = rect.height - window.innerHeight
+      const target = window.scrollY + rect.top + ((i + 0.5) / FEATURES.length) * total
+      window.scrollTo({ top: target, behavior: 'smooth' })
+    } else {
+      setActive(i)
+    }
   }
 
   return (
-    <section ref={sectionRef} className="features" id="features">
+    <section className="features" id="features">
       <div className="features-inner">
         {/* Section header */}
         <div className="container">
@@ -742,8 +773,10 @@ export default function Features() {
           </div>
         </div>
 
-        {/* Main content */}
-        <div className="container features-body">
+        {/* Main content — pinned while scroll unfolds all four steps */}
+        <div className="features-scroll" ref={scrollRef}>
+          <div className="features-sticky">
+            <div className="container features-body">
 
           {/* Left: feature list */}
           <div className="features-list">
@@ -751,7 +784,7 @@ export default function Features() {
               <div
                 key={f.id}
                 className={`features-item${i === active ? ' is-active' : ''}`}
-                onClick={() => setActive(i)}
+                onClick={() => handleItemClick(i)}
               >
                 <div className="features-item-content">
                   <p className="features-item-label">{f.label}</p>
@@ -764,14 +797,10 @@ export default function Features() {
                 </div>
 
                 <div className="features-progress">
-                  {started && i === active && (
-                    <div
-                      key={`pb-${active}`}
-                      className="features-progress-bar"
-                      style={{ animationDuration: `${f.duration}ms` }}
-                      onAnimationEnd={handleProgressEnd}
-                    />
-                  )}
+                  <div
+                    className="features-progress-bar"
+                    style={{ width: i < active ? '100%' : i === active ? `${subProgress * 100}%` : '0%' }}
+                  />
                 </div>
               </div>
             ))}
@@ -787,6 +816,8 @@ export default function Features() {
                 <FeaturePanel feature={f} active={i === active} />
               </div>
             ))}
+          </div>
+            </div>
           </div>
         </div>
       </div>
