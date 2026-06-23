@@ -42,7 +42,7 @@
 /* ---- Features carousel (list + preview) ---- */
 .features {
   background: var(--color-surface);
-  padding: 64px 0 72px;
+  padding: 112px 0;
 }
 
 .features-inner {
@@ -186,6 +186,10 @@
   color: var(--color-text-default);
 }
 
+/* Sticky scroll track — pinned only at ≥ 860px (see md breakpoint); on mobile
+   it's a normal block and steps are tap-controlled. */
+.features-scroll { position: relative; }
+
 /* Two-column layout (≥ md) — stacks on mobile */
 .features-body {
   display: grid;
@@ -269,11 +273,7 @@
   width: 0%;
   background: var(--color-main-default);
   border-radius: 1px;
-  animation: ft-fill linear forwards;
-}
-@keyframes ft-fill {
-  from { width: 0%; }
-  to   { width: 100%; }
+  transition: width 0.12s linear;
 }
 
 /* ── Right: preview panel ── */
@@ -1860,11 +1860,21 @@
 
 /* ---- Responsive: desktop two-column layout (md: 860px) ---- */
 @media (min-width: 860px) {
-  .features      { padding: 112px 0 120px; }
+  /* Features: list + animated preview side by side, pinned while scrolling */
+  .features      { padding: 112px 0; }
+  .features-scroll { height: 400vh; }
+  .features-sticky {
+    position: sticky;
+    top: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+  }
   .features-body {
     grid-template-columns: 2fr 3fr;
     gap: 80px;
-    margin-top: 64px;
+    margin-top: 0;
+    width: 100%;
   }
   .features-primary-source {
     flex-direction: row;
