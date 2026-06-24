@@ -1964,7 +1964,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 ───────────────────────────────────────── */
 .pricing {
   padding: 112px 0;
-  background: #f6f3ea;
+  background: var(--color-surface-alt);
 }
 
 .pricing-toggle {
@@ -2359,7 +2359,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 ───────────────────────────────────────── */
 .problem {
   padding: 112px 0;
-  background: #f6f3ea;
+  background: var(--color-surface-alt);
 }
 
 .problem-statement {
@@ -2538,7 +2538,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 ───────────────────────────────────────── */
 .faq {
   padding: 112px 0;
-  background: #f6f3ea;
+  background: var(--color-surface-alt);
 }
 .faq .section-label { color: var(--color-text-green); }
 
@@ -2601,19 +2601,24 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 ───────────────────────────────────────── */
 .cta {
   /* Shares the FAQ surface, so no top padding — the FAQ's 112px bottom padding
-     already provides the gap to the card. (Stacking both read as a ~192px void.) */
-  padding: 0 0 112px;
-  background: #f6f3ea;
+     already provides the gap above the band. No bottom padding either, so the
+     full-bleed band butts directly against the footer (no grey strip between). */
+  padding: 0;
+  background: var(--color-surface-alt);
 }
 
+/* Full-bleed band: spans the whole viewport width (it sits outside .container),
+   squared off with hairline top/bottom borders against the grey section. */
 .cta-card {
   background: var(--color-bg-light);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-2xl);
-  box-shadow: 0 12px 40px rgba(9, 9, 11, 0.06);
-  padding: clamp(40px, 6vw, 64px) clamp(24px, 5vw, 56px);
-  max-width: 920px;
-  margin: 0 auto;
+  border-top: 1px solid var(--color-border-default);
+  border-bottom: 1px solid var(--color-border-default);
+  padding: clamp(40px, 6vw, 64px) 0;
+}
+
+/* Inner wrapper re-applies .container's max-width + gutters so the copy stays
+   centered and readable while the lime band runs edge to edge. */
+.cta-inner {
   display: flex;
   flex-direction: column;
   align-items: center;

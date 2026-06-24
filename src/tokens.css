@@ -44,6 +44,7 @@
   --palette-surface:    var(--palette-white);   /* alias — identical to white */
   --palette-surface-muted:  #f4f4f5;
   --palette-surface-subtle: #fafafa;
+  --palette-surface-alt:    #eceef2;
   --palette-bg:         #f9fafb;
   --palette-bg-light:   #f6fee2;
 
@@ -93,6 +94,7 @@
   --color-surface:        var(--palette-surface);        /* card / panel bg         */
   --color-surface-muted:  var(--palette-surface-muted);  /* slightly off-white bg   */
   --color-surface-subtle: var(--palette-surface-subtle); /* near-white / chat bg    */
+  --color-surface-alt:    var(--palette-surface-alt);    /* alternating section tint */
   --color-nav-bg:         rgba(255, 255, 255, 0.85);     /* frosted-glass nav       */
 
   /* ── Color / Background ───────────────── */

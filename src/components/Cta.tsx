@@ -1,8 +1,8 @@
 export default function Cta() {
   return (
     <section className="cta">
-      <div className="container">
-        <div className="cta-card scroll-fade">
+      <div className="cta-card scroll-fade">
+        <div className="cta-inner container">
           <h2 className="cta-heading">
             Stop applying.<br />Start getting hired.
           </h2>
