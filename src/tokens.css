@@ -16,7 +16,6 @@
 
   /* Lime / Brand Green */
   --palette-lime-400:   #b0f809;   /* primary brand accent */
-  --palette-lime-300:   #c7f22d;   /* lighter lime (badges) */
   --palette-lime-dark:  #73a605;   /* dark lime — green text */
   --palette-lime-darker:#3a5c00;   /* darkest lime — status text */
 
@@ -28,16 +27,13 @@
 
   /* Neutral / Gray */
   --palette-black:      #09090b;
-  --palette-gray-900:   #111827;
-  --palette-gray-800:   #1c1917;
-  --palette-gray-700:   #374151;
   --palette-gray-600:   #525558;
   --palette-gray-500:   #787675;
   --palette-gray-400:   #84888b;
   --palette-gray-300:   #afafbc;
   --palette-gray-200:   #d0d1da;
   --palette-gray-100:   #e7e8e9;
-  --palette-gray-50:    #f3f4f6;
+  --palette-gray-50:    var(--palette-surface-muted);  /* merged: was #f3f4f6 (≈ surface-muted) */
   --palette-white:      #ffffff;
 
   /* Surface / Background */
@@ -45,7 +41,7 @@
   --palette-surface-muted:  #f4f4f5;
   --palette-surface-subtle: #fafafa;
   --palette-surface-alt:    #eceef2;
-  --palette-bg:         #f9fafb;
+  --palette-bg:         var(--palette-surface-subtle);  /* merged: was #f9fafb (≈ #fafafa) */
   --palette-bg-light:   #f6fee2;
 
   /* State — Green (remote / success) */

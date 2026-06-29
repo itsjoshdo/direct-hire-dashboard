@@ -1,5 +1,6 @@
 import Nav from '@/components/Nav'
 import ScrollObserver from '@/components/ScrollObserver'
+import AnimationGate from '@/components/AnimationGate'
 import Hero from '@/components/Hero'
 import Problem from '@/components/Problem'
 import Features from '@/components/Features'
@@ -13,6 +14,7 @@ export default function Page() {
   return (
     <>
       <ScrollObserver />
+      <AnimationGate />
       <Nav />
       <Hero />
       <Problem />

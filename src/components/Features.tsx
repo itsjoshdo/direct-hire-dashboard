@@ -678,7 +678,6 @@ function FeaturePanel({ feature, active }: { feature: Feature; active: boolean }
 
 export default function Features() {
   const [active, setActive] = useState(0)
-  const [subProgress, setSubProgress] = useState(0)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   /* Desktop: scroll progress through the tall track pins the panel and drives
@@ -698,7 +697,10 @@ export default function Features() {
       const scaled = (scrolled / total) * FEATURES.length
       const idx = Math.min(FEATURES.length - 1, Math.floor(scaled))
       setActive(idx)
-      setSubProgress(Math.min(Math.max(scaled - idx, 0), 1))
+      /* Per-frame fill fraction is written straight to the DOM as a CSS var so it
+         never triggers a React re-render while the section is pinned. The active
+         step's progress bar reads it via calc(var(--sub) * 100%). */
+      el.style.setProperty('--sub', String(Math.min(Math.max(scaled - idx, 0), 1)))
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -799,7 +801,7 @@ export default function Features() {
                 <div className="features-progress">
                   <div
                     className="features-progress-bar"
-                    style={{ width: i < active ? '100%' : i === active ? `${subProgress * 100}%` : '0%' }}
+                    style={{ width: i < active ? '100%' : i === active ? 'calc(var(--sub, 0) * 100%)' : '0%' }}
                   />
                 </div>
               </div>

@@ -6,9 +6,12 @@ const NAV_LOGO_ICON = '/img/nav/logo_icon.png'
 const NAV_LOGO_WORDMARK = '/img/nav/logo_wordmark.png'
 
 const GLASS_STYLE: React.CSSProperties = {
-  background: 'rgba(255, 255, 255, 0.78)',
-  backdropFilter: 'blur(20px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+  /* Slightly more opaque background lets us cut the backdrop blur from 20px→10px
+     and drop the saturate() pass — both repaint every scroll frame on a sticky
+     element — while keeping the frosted look. */
+  background: 'rgba(255, 255, 255, 0.82)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
   borderBottomColor: 'rgba(15, 23, 42, 0.08)',
   boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
 }

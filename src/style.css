@@ -6,6 +6,20 @@
  */
 
 /* ─────────────────────────────────────────
+   PERFORMANCE — pause off-screen animations
+   AnimationGate.tsx marks sections [data-offscreen] once they leave the
+   viewport (+200px). Pausing their looping decorative animations keeps the
+   compositor from doing paint work for things you can't see, which smooths
+   scrolling. Transitions are unaffected, so scroll-reveals still play.
+───────────────────────────────────────── */
+section[data-offscreen],
+section[data-offscreen] *,
+section[data-offscreen] *::before,
+section[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ─────────────────────────────────────────
    RESET & BASE
 ───────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1222,6 +1236,8 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
      taller (narrower widths wrap the descriptions), the preview stays centered
      on the list's mid-line instead of pinning to the top. */
   align-self: center;
+  /* Query container so the mocks can scale to the panel width (see below). */
+  container-type: inline-size;
 }
 
 .features-preview {
@@ -1230,6 +1246,37 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   opacity: 0;
   transition: opacity 0.45s ease;
   pointer-events: none;
+}
+
+/* Each mock is composed at a fixed desktop "design" canvas (the panel width at
+   its largest, 682px) and scaled down to the width the panel actually renders
+   at, so every mock's hand-tuned pixel geometry — chip offsets, conveyor paths,
+   radar grid, status rows — never clips or collapses at smaller breakpoints. At
+   the full desktop width the scale is ~1, so the desktop look is unchanged.
+   Done with @container size queries (broad support) rather than a calc()/trig
+   length ratio (needs Chrome 116+ and isn't universal yet). Browsers with no
+   container-query support fall back to the inset:0 fill above — still centered,
+   never drifting to a corner. */
+@supports (container-type: inline-size) {
+  .features-preview {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 682px;
+    height: calc(682px * 1040 / 1360);
+    transform-origin: center center;
+    transform: translate(-50%, -50%); /* centered; each step adds the scale */
+  }
+  @container (max-width: 681px) { .features-preview { transform: translate(-50%, -50%) scale(0.98); } }
+  @container (max-width: 640px) { .features-preview { transform: translate(-50%, -50%) scale(0.92); } }
+  @container (max-width: 600px) { .features-preview { transform: translate(-50%, -50%) scale(0.86); } }
+  @container (max-width: 560px) { .features-preview { transform: translate(-50%, -50%) scale(0.80); } }
+  @container (max-width: 520px) { .features-preview { transform: translate(-50%, -50%) scale(0.74); } }
+  @container (max-width: 480px) { .features-preview { transform: translate(-50%, -50%) scale(0.69); } }
+  @container (max-width: 440px) { .features-preview { transform: translate(-50%, -50%) scale(0.63); } }
+  @container (max-width: 400px) { .features-preview { transform: translate(-50%, -50%) scale(0.57); } }
+  @container (max-width: 360px) { .features-preview { transform: translate(-50%, -50%) scale(0.51); } }
+  @container (max-width: 320px) { .features-preview { transform: translate(-50%, -50%) scale(0.46); } }
 }
 .features-preview.is-active {
   opacity: 1;
@@ -2010,7 +2057,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   line-height: 1.5;
   margin-left: 0;
   background: var(--color-main-default);
-  padding: 4px;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
 }
 
@@ -2454,7 +2501,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 ───────────────────────────────────────── */
 .opportunity {
   padding: 112px 0;
-  background: #f9fafb;
+  background: #fafafa;
 }
 
 .opportunity-sources {
@@ -6629,7 +6676,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 }
 
 .login-google:hover {
-  background: #f9fafb;
+  background: #fafafa;
   border-color: #d1d5db;
 }
 
