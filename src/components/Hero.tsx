@@ -1,15 +1,64 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import HeroCounter from './HeroCounter'
+
 const HERO_BADGE_ICON = '/img/hero/badge_icon.svg'
-const HERO_MAIN_IMAGE = '/img/hero/main_image.png'
-const HERO_TREND_1 = '/img/hero/trend_1.svg'
-const HERO_TREND_2 = '/img/hero/trend_2.svg'
-const HERO_CHIP_NOTIFICATION = '/img/hero/chip_notification.svg'
-const HERO_CHIP_AI_ACTIONS = '/img/hero/chip_ai_actions.svg'
-const HERO_CHIP_AUTO_APPLY = '/img/hero/chip_auto_apply.svg'
-const HERO_STAR_L = '/img/hero/star_l.svg'
-const HERO_STAR_S = '/img/hero/star_s.svg'
-const HERO_DOT = '/img/hero/dot.svg'
+
+const jobCards = [
+  {
+    company: 'Google',
+    logo: '/img/hero/google.png',
+    title: 'Product Designer',
+    location: 'Remote · Full-time',
+    time: 'Posted 1m ago',
+    cls: 'job-card-1',
+  },
+  {
+    company: 'Stripe',
+    logo: '/img/hero/stripe.png',
+    title: 'Software Engineer',
+    location: 'New York · Hybrid',
+    time: 'Posted 2m ago',
+    cls: 'job-card-2',
+  },
+  {
+    company: 'Apple',
+    logo: '/img/hero/apple.png',
+    title: 'iOS Developer',
+    location: 'Cupertino · On-site',
+    time: 'Posted 3m ago',
+    cls: 'job-card-3',
+  },
+]
+
+const TOASTS = [
+  { logo: '/img/hero/airbnb.png',  company: 'Airbnb',  role: 'UX Researcher',       time: 'Just now' },
+  { logo: '/img/hero/netflix.png', company: 'Netflix', role: 'Data Scientist',       time: '1m ago'   },
+  { logo: '/img/hero/uber.png',    company: 'Uber',    role: 'Operations Manager',   time: '2m ago'   },
+  { logo: '/img/hero/figma.png',   company: 'Figma',   role: 'Developer Advocate',   time: '3m ago'   },
+  { logo: '/img/hero/vercel.png',  company: 'Vercel',  role: 'Solutions Architect',  time: '4m ago'   },
+]
+
 
 export default function Hero() {
+  const [toastIdx, setToastIdx] = useState(0)
+  const [toastKey, setToastKey] = useState(0)
+
+  useEffect(() => {
+    setToastIdx(Math.floor(Math.random() * TOASTS.length))
+  }, [])
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setToastIdx(i => (i + 1) % TOASTS.length)
+      setToastKey(k => k + 1)
+    }, 5000)
+    return () => clearInterval(id)
+  }, [])
+
+  const toast = TOASTS[toastIdx]
+
   return (
     <section className="hero" id="hero">
       <div className="hero-card">
@@ -38,52 +87,91 @@ export default function Hero() {
             </div>
           </div>
 
-          <a href="#" className="cta-btn">Start for Free</a>
+          <a href="/auth/login" className="cta-btn cta-btn--hero">
+            Start for Free <span className="cta-btn-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
 
-        {/* Right Visual */}
+        {/* Right Visual — Product mockup + floating cards */}
         <div className="hero-right">
-          <div className="hero-glow" />
+          <div className="hero-product-wrap">
+            {/*
+              LCP image — see the matching <link rel="preload"> in app/layout.tsx;
+              the two must stay in sync or the browser fetches the image twice.
 
-          <img
-            className="hero-img"
-            src={HERO_MAIN_IMAGE}
-            alt="Professional with AI job matching interface"
-          />
+              The <source> is media-gated because .hero-right is display:none below
+              860px, yet a hidden <img> is still downloaded. Under 860px no source
+              matches, so the browser falls back to the img's own 640w src (34KB)
+              and never fetches the full-size art nobody can see.
 
-          {/* Trend icons */}
-          <div className="hero-deco hero-trend t1">
-            <img src={HERO_TREND_1} alt="" width={58} height={58} />
-          </div>
-          <div className="hero-deco hero-trend t2">
-            <img src={HERO_TREND_2} alt="" width={72} height={72} />
+              The art is square and object-fit:cover into a ~680x738 box, so the
+              crop is small and height is the binding dimension: 1600w covers a
+              DPR-2 laptop (needs ~1476px), 2400w covers wide/retina desktops.
+
+              The slot is 50vw at every desktop width (left edge on the 50vw
+              column seam, right edge bleeding to the viewport edge). Below
+              1400px the box is taller than it is wide, so `sizes` states 760px
+              -- the height, not the width -- because that is what cover has to
+              fill. Understating it here is what fetches a soft image.
+            */}
+            <picture>
+              <source
+                media="(min-width: 860px)"
+                type="image/webp"
+                srcSet="/img/hero/mockup-7-1600.webp 1600w, /img/hero/mockup-7-2400.webp 2400w"
+                sizes="(min-width: 1400px) 50vw, 760px"
+              />
+              <img
+                className="hero-product-img"
+                src="/img/hero/mockup-7-640.webp"
+                alt="JobNova AI application dashboard"
+                width={1600}
+                height={1600}
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
           </div>
 
-          {/* Feature chips */}
-          <div className="hero-chip chip-notification">
-            <img src={HERO_CHIP_NOTIFICATION} alt="" width={20} height={20} />
-            Instant Notification
-          </div>
-          <div className="hero-chip chip-ai-actions">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="7.5" cy="15.5" r="5.5" />
-              <path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
-            </svg>
-            Hidden Opportunity
-          </div>
-          <div className="hero-chip chip-auto-apply">
-            <img src={HERO_CHIP_AUTO_APPLY} alt="" width={20} height={20} />
-            Auto Apply
+          {/* Floating Job Cards */}
+          {jobCards.map((card) => (
+            <div key={card.company} className={`hero-job-card ${card.cls}`}>
+              <div className="hero-job-header">
+                <img src={card.logo} alt={card.company} className="hero-job-logo-img" />
+                <span className="hero-job-company">{card.company}</span>
+              </div>
+              <div className="hero-job-title">{card.title}</div>
+              <div className="hero-job-meta">{card.location}</div>
+              <div className="hero-job-time">
+                <span className="hero-job-dot" aria-hidden="true" />
+                {card.time}
+              </div>
+            </div>
+          ))}
+
+          {/* Live applications counter */}
+          <div className="hero-counter-chip">
+            <HeroCounter />
           </div>
 
-          {/* Star decorations */}
-          <div className="hero-deco hero-star s1"><img src={HERO_STAR_L} alt="" width={45} height={45} /></div>
-          <div className="hero-deco hero-star s2"><img src={HERO_STAR_S} alt="" width={25} height={25} /></div>
-          <div className="hero-deco hero-star s3"><img src={HERO_STAR_S} alt="" width={25} height={25} /></div>
+          {/* Cycling "just applied" toast */}
+          <div className="hero-toast-wrap">
+            <div className="hero-toast" key={toastKey}>
+              <img
+                className="hero-toast-logo"
+                src={toast.logo}
+                alt={toast.company}
+              />
+              <div className="hero-toast-text">
+                <span className="hero-toast-action">
+                  <span className="hero-toast-check" aria-hidden="true">✓</span>
+                  Auto Applied · {toast.company}
+                </span>
+                <span className="hero-toast-meta">{toast.role} · {toast.time}</span>
+              </div>
+            </div>
+          </div>
 
-          {/* Dot decorations */}
-          <div className="hero-deco hero-dot d1"><img src={HERO_DOT} alt="" width={23} height={23} /></div>
-          <div className="hero-deco hero-dot d2"><img src={HERO_DOT} alt="" width={23} height={23} /></div>
         </div>
 
       </div>

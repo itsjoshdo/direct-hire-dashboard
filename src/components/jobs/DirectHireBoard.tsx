@@ -1,18 +1,92 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react'
-import DirectHireSignalCard from './DirectHireSignalCard'
+import DirectHireSignalCard, { LinkedInGlyph } from './DirectHireSignalCard'
+import ConnectLinkedInModal from './ConnectLinkedInModal'
+import DirectHirePremiumModal from './DirectHirePremiumModal'
+import LocationFilter from './LocationFilter'
 import { FilterDropdownButton, SortPanelItemButton, SearchClearButton } from '@/components/Buttons'
 import {
   CURRENT_USER,
   DIRECT_HIRE_SIGNALS,
+  SAMPLE_SIGNALS,
   CATEGORY_OPTIONS,
   POSTED_OPTIONS,
-  SORT_LABELS,
   filterSignals,
   trackContactClick,
   type DirectHireSignal,
-  type SortKey,
 } from './directHireData'
+
+const ONBOARDING_STEPS = ['Connect LinkedIn', 'Direct Hire Signals', 'Send Outreach in Bulk']
+
+/** The three-step path to bulk outreach. Connecting completes step 1 and moves
+ *  the active marker to step 2. */
+function OnboardingStrip({
+  connected,
+  isPro,
+  onConnect,
+}: { connected: boolean; isPro: boolean; onConnect: () => void }) {
+  const activeIndex = connected ? 1 : 0
+  return (
+    <div className={`dh-onboard${connected ? ' is-connected' : ''}`}>
+      <div className="dh-onboard-main">
+        {!connected && (
+          <p className="dh-onboard-title">
+            {isPro
+              ? 'Connect LinkedIn to unlock Direct Hire Signals'
+              : 'Direct Hire Signals is a Premium feature'}
+            {/* A fact about the feature, shown to everyone — not a nag aimed at
+                free users. Matches the demo's "Direct Hire Signals ✦ Premium". */}
+            <span className="dh-prem-pill">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5c0 4.142 3.358 7.5 7.5 7.5-4.142 0-7.5 3.358-7.5 7.5 0-4.142-3.358-7.5-7.5-7.5 4.142 0 7.5-3.358 7.5-7.5Z" />
+              </svg>
+              Premium
+            </span>
+          </p>
+        )}
+        <ol className="dh-onboard-steps">
+        {ONBOARDING_STEPS.map((label, i) => {
+          const isActive = i === activeIndex
+          const isDone = i < activeIndex
+          return (
+            <li
+              key={label}
+              className={`dh-onboard-step${isActive ? ' is-active' : ''}${isDone ? ' is-done' : ''}`}
+              aria-current={isActive ? 'step' : undefined}
+            >
+              <span className="dh-onboard-num">
+                {isDone ? (
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : (
+                  i + 1
+                )}
+              </span>
+              <span className="dh-onboard-label">{label}</span>
+            </li>
+          )
+        })}
+        </ol>
+      </div>
+      {connected ? (
+        <span className="dh-onboard-connected">
+          <LinkedInGlyph size={12} />
+          LinkedIn connected
+        </span>
+      ) : (
+        <button className="dh-contact-btn dh-contact-btn--linkedin" type="button" onClick={onConnect}>
+          <LinkedInGlyph size={12} />
+          Connect LinkedIn
+          <svg className="dh-contact-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      )}
+    </div>
+  )
+}
 
 function SignalCardSkeleton() {
   return (
@@ -23,21 +97,24 @@ function SignalCardSkeleton() {
           <span className="dh-skel-line dh-skel-line--60" />
           <span className="dh-skel-line dh-skel-line--40" />
         </div>
-        <span className="dh-skel-ring" />
+        <span className="dh-skel-rec" />
       </div>
       <div className="dh-card-body">
-        <span className="dh-skel-line dh-skel-line--title" />
-        <span className="dh-skel-line dh-skel-line--30" />
+        <div className="dh-body-main">
+          <span className="dh-skel-line dh-skel-line--title" />
+          <span className="dh-skel-line dh-skel-line--40" />
+        </div>
+        <span className="dh-skel-ring" />
       </div>
       <div className="dh-skel-preview">
         <span className="dh-skel-line dh-skel-line--full" />
         <span className="dh-skel-line dh-skel-line--60" />
       </div>
-      <div className="dh-chips">
-        <span className="dh-skel-pill" />
-        <span className="dh-skel-pill" />
-      </div>
       <div className="dh-card-ft">
+        <div className="dh-chips">
+          <span className="dh-skel-pill" />
+          <span className="dh-skel-pill" />
+        </div>
         <span className="dh-skel-btn" />
       </div>
     </div>
@@ -46,12 +123,37 @@ function SignalCardSkeleton() {
 
 export default function DirectHireBoard() {
   const [loading, setLoading] = useState(true)
+  // Connection is in-memory only, so a refresh always returns to the
+  // disconnected state and the connect flow can be demoed again.
+  const [connected, setConnected] = useState(false)
+  const [connectOpen, setConnectOpen] = useState(false)
+  const [premiumOpen, setPremiumOpen] = useState(false)
+
+  // Entitlement. Stands in for a flag the server sends; defaults to the Free
+  // state, which is what the rest of the dashboard already shows this user as.
+  // `?pro=1` flips it so both states are demoable without editing code — read
+  // in an effect rather than during render, so it can't desync hydration.
+  //
+  // This gate is presentation only. Every connected LinkedIn account is
+  // billable — priced on peak simultaneous connections, so a connection can't
+  // be un-billed within its period — which means the connect endpoint has to
+  // reject unentitled callers server-side. This just stops the UI offering it.
+  const [isPro, setIsPro] = useState(CURRENT_USER.isPro)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('pro')) setIsPro(true)
+  }, [])
+
+  /** Every route to connecting funnels through here, so the gate can't be
+   *  bypassed by reaching for a different button. */
+  const requestConnect = () => (isPro ? setConnectOpen(true) : setPremiumOpen(true))
   const [query, setQuery] = useState('')
-  // Location is pre-filled from onboarding but fully editable.
-  const [location, setLocation] = useState(CURRENT_USER.onboardingLocation)
+  // Location is pre-filled from onboarding; multi-select via the shared dropdown.
+  const [locations, setLocations] = useState<Set<string>>(new Set([CURRENT_USER.onboardingLocation]))
+  const toggleLocation = (loc: string) => setLocations(prev => {
+    const n = new Set(prev); n.has(loc) ? n.delete(loc) : n.add(loc); return n
+  })
   const [category, setCategory] = useState<string>('All categories')
   const [postedDays, setPostedDays] = useState<number>(3) // default: last 3 days
-  const [sort, setSort] = useState<SortKey>('best')
   const [openFilter, setOpenFilter] = useState<string | null>(null)
 
   // Simulate the initial crawl/fetch so skeletons are visible.
@@ -71,22 +173,27 @@ export default function DirectHireBoard() {
     return () => document.removeEventListener('pointerdown', onDown, true)
   }, [openFilter])
 
-  const results = useMemo(
+  const realResults = useMemo(
     () =>
       filterSignals(
         DIRECT_HIRE_SIGNALS,
-        { query, location, category, postedDays, sort },
+        { query, locations, category, postedDays },
         CURRENT_USER.jobCategories,
       ),
-    [query, location, category, postedDays, sort],
+    [query, locations, category, postedDays],
   )
+  // Pre-connect there are no crawled signals, so the feed shows the fictional
+  // samples verbatim — unfiltered, since filtering examples would imply they're
+  // a live result set (and a narrow filter could empty the page entirely).
+  const results = connected ? realResults : SAMPLE_SIGNALS
 
   const postedLabel = POSTED_OPTIONS.find(o => o.days === postedDays)?.label ?? 'Last 3 days'
 
   // Context line, e.g. "Showing Product Design, Engineering roles near New York"
   const shownCategories =
     category === 'All categories' ? CURRENT_USER.jobCategories.slice(0, 2).join(', ') : category
-  const locShort = location.split(',')[0].trim() || 'anywhere'
+  const firstLoc = Array.from(locations)[0]
+  const locShort = firstLoc ? firstLoc.split(',')[0].trim() : 'anywhere'
 
   const handleContact = (signal: DirectHireSignal) => {
     trackContactClick({
@@ -100,27 +207,30 @@ export default function DirectHireBoard() {
     window.open(signal.linkedInPostUrl, '_blank', 'noopener,noreferrer')
   }
 
+  const grid = (
+    <div className={`dh-grid${connectOpen ? ' is-frozen' : ''}`}>
+      {results.map(s => (
+        <DirectHireSignalCard
+          key={s.id}
+          signal={s}
+          onContact={handleContact}
+          locked={!connected}
+          onLockedAction={requestConnect}
+        />
+      ))}
+    </div>
+  )
+
   return (
     <>
-      {/* Fixed header + filter row */}
+      {/* Fixed filter row + compact context line (no page title — matches the
+          tab-driven chrome of the Recommend Jobs tab) */}
       <div className="dh-head">
-        <div className="dh-head-titles">
-          <h1 className="dh-title">Direct Hire Signals</h1>
-          <p className="dh-subtitle">
-            Fresh hiring posts from hiring managers, matched to your preferences.
-          </p>
-          <p className="dh-stats">
-            <strong>{loading ? '—' : results.length}</strong> signal{results.length === 1 ? '' : 's'} found
-            <span className="dh-stats-dot" />
-            Updated 2h ago
-            <span className="dh-stats-dot" />
-            Showing <span className="dh-stats-em">{shownCategories}</span> roles near{' '}
-            <span className="dh-stats-em">{locShort}</span>
-          </p>
-        </div>
+        <OnboardingStrip connected={connected} isPro={isPro} onConnect={requestConnect} />
 
-        {/* Filter row */}
-        <div className="dh-filters">
+        {/* Filter row — inert while previewing samples: nothing here should
+            imply the examples are a live, filtered result set. */}
+        <div className={`dh-filters${connected ? '' : ' is-inert'}`} inert={!connected}>
           <div className={`jb-search dh-search${query ? ' is-filled' : ''}`}>
             <svg className="jb-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
             <input
@@ -134,24 +244,14 @@ export default function DirectHireBoard() {
 
           {/* Filter chips — one row beneath the search bar */}
           <div className="dh-filter-chips">
-          {/* Editable location (pre-filled from onboarding) */}
-          <div className="dh-loc-field">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
-            </svg>
-            <input
-              className="dh-loc-input"
-              aria-label="Location"
-              placeholder="Anywhere"
-              value={location}
-              onChange={e => setLocation(e.target.value)}
-            />
-            {location && (
-              <button className="dh-loc-clear" aria-label="Clear location" onClick={() => setLocation('')}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-              </button>
-            )}
-          </div>
+          {/* Location — unified with the Recommend tab's dropdown (pre-filled from onboarding) */}
+          <LocationFilter
+            open={openFilter === 'location'}
+            onToggleOpen={() => setOpenFilter(f => (f === 'location' ? null : 'location'))}
+            selected={locations}
+            onToggle={toggleLocation}
+            onReset={() => setLocations(new Set())}
+          />
 
           {/* Category */}
           <div className="jb-drop-wrap" data-dh-filter="category">
@@ -193,27 +293,19 @@ export default function DirectHireBoard() {
             )}
           </div>
 
-          {/* Sort */}
-          <div className="jb-drop-wrap" data-dh-filter="sort">
-            <FilterDropdownButton
-              open={openFilter === 'sort'}
-              onClick={() => setOpenFilter(f => (f === 'sort' ? null : 'sort'))}
-              className="jb-fdrop--sort"
-            >
-              {SORT_LABELS[sort]}
-            </FilterDropdownButton>
-            {openFilter === 'sort' && (
-              <div className="jb-filter-panel jb-filter-panel--right">
-                {(['best', 'recent'] as const).map(v => (
-                  <SortPanelItemButton key={v} selected={sort === v} onClick={() => { setSort(v); setOpenFilter(null) }}>
-                    {SORT_LABELS[v]}
-                  </SortPanelItemButton>
-                ))}
-              </div>
-            )}
-          </div>
           </div>
         </div>
+
+        {connected && (
+          <p className="dh-stats">
+            <strong>{loading ? '—' : results.length}</strong> signal{results.length === 1 ? '' : 's'}
+            <span className="dh-stats-dot" />
+            Updated 2h ago
+            <span className="dh-stats-dot" />
+            Showing <span className="dh-stats-em">{shownCategories}</span> near{' '}
+            <span className="dh-stats-em">{locShort}</span>
+          </p>
+        )}
       </div>
 
       {/* Scrolling results */}
@@ -223,11 +315,22 @@ export default function DirectHireBoard() {
             {Array.from({ length: 6 }).map((_, i) => <SignalCardSkeleton key={i} />)}
           </div>
         ) : results.length > 0 ? (
-          <div className="dh-grid">
-            {results.map(s => (
-              <DirectHireSignalCard key={s.id} signal={s} onContact={handleContact} />
-            ))}
-          </div>
+          connected ? (
+            grid
+          ) : (
+            /* Samples live inside their own framed region so the disclaimer
+               frames every card at once, not just the one you're reading. */
+            <section className="dh-samples" aria-label="Example Direct Hire Signals">
+              <div className="dh-samples-hd">
+                <span className="dh-samples-chip">Example preview</span>
+                <p className="dh-samples-note">
+                  These aren&apos;t real posts — they show what Direct Hire Signals looks like.
+                  Connect LinkedIn to see real people hiring near you.
+                </p>
+              </div>
+              {grid}
+            </section>
+          )
         ) : (
           <div className="dh-empty">
             <div className="dh-empty-icon">
@@ -241,6 +344,29 @@ export default function DirectHireBoard() {
           </div>
         )}
       </div>
+
+      {connectOpen && (
+        <ConnectLinkedInModal
+          onClose={() => setConnectOpen(false)}
+          onConnected={() => {
+            setConnected(true)
+            setConnectOpen(false)
+          }}
+        />
+      )}
+
+      {premiumOpen && (
+        <DirectHirePremiumModal
+          onClose={() => setPremiumOpen(false)}
+          // DEMO: hands off to the connect flow so the gated → connected
+          // journey can be walked end to end. Real destination is the plans
+          // page — see DirectHirePremiumModal.
+          onSeePlans={() => {
+            setPremiumOpen(false)
+            setConnectOpen(true)
+          }}
+        />
+      )}
     </>
   )
 }

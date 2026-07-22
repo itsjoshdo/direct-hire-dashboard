@@ -1,13 +1,12 @@
 'use client'
 
-import { useMemo, useState, type CSSProperties } from 'react'
+import { Suspense, useMemo, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { ArrowRight, Info, LogOut, Sparkles } from 'lucide-react'
 
 type Cycle = 'quarterly' | 'monthly'
 
-const FIG_LOGO_ICON = '/img/nav/logo_icon.png'
-const FIG_LOGO_WORDMARK = '/img/nav/logo_wordmark.png'
+const FIG_LOGO = '/img/nav/jobnova_logo.png'
 
 // 订阅周期配置：perMonth 为折算后的月单价，total 为一次性支付总额
 const CYCLE_OPTIONS: Record<Cycle, { label: string; perMonth: number; total: number; save?: string; popular?: boolean }> = {
@@ -37,7 +36,7 @@ const AVATAR_TONES = [
   { bg: 'var(--color-linkedin-bg)', fg: 'var(--color-linkedin)', ring: 'rgba(10, 102, 194, 0.16)' },
 ]
 
-export default function UpgradePage() {
+function UpgradeContent() {
   const searchParams = useSearchParams()
   const plan = searchParams.get('plan') || 'Pro'
   const [cycle, setCycle] = useState<Cycle>('quarterly')
@@ -73,8 +72,7 @@ export default function UpgradePage() {
     <div className="sub-upgrade-shell">
       <header className="sub-upgrade-topbar">
         <div className="sub-upgrade-brand">
-          <img className="nav-brand-icon" src={FIG_LOGO_ICON} alt="JobNova icon" />
-          <img className="nav-brand-wordmark" src={FIG_LOGO_WORDMARK} alt="JobNova" />
+          <img className="jb-brand-logo" src={FIG_LOGO} alt="JobNova" />
         </div>
         <div className="sub-upgrade-user">
           <button
@@ -198,5 +196,13 @@ export default function UpgradePage() {
         </div>
       </main>
     </div>
+  )
+}
+
+export default function UpgradePage() {
+  return (
+    <Suspense fallback={null}>
+      <UpgradeContent />
+    </Suspense>
   )
 }

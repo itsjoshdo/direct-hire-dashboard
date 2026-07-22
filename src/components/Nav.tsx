@@ -6,15 +6,19 @@ const NAV_LOGO_ICON = '/img/nav/logo_icon.png'
 const NAV_LOGO_WORDMARK = '/img/nav/logo_wordmark.png'
 
 const GLASS_STYLE: React.CSSProperties = {
-  background: 'rgba(255, 255, 255, 0.78)',
-  backdropFilter: 'blur(20px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-  borderBottomColor: 'rgba(15, 23, 42, 0.08)',  // only color transitions, width stays 1px
-  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',  // same structure as base, only alpha changes
+  /* Slightly more opaque background lets us cut the backdrop blur from 20px→10px
+     and drop the saturate() pass — both repaint every scroll frame on a sticky
+     element — while keeping the frosted look. */
+  background: 'rgba(255, 255, 255, 0.82)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  borderBottomColor: 'rgba(15, 23, 42, 0.08)',
+  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
 }
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40)
@@ -23,42 +27,90 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  return (
-    <nav
-      className="nav"
-      id="nav"
-      style={scrolled ? GLASS_STYLE : undefined}
-    >
-      <a href="#" className="nav-brand">
-        <img className="nav-brand-icon" src={NAV_LOGO_ICON} alt="JobNova icon" />
-        <img className="nav-brand-wordmark" src={NAV_LOGO_WORDMARK} alt="JobNova" />
-      </a>
+  // Close on scroll, lock body when open
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = () => setMenuOpen(false)
+    window.addEventListener('scroll', close, { passive: true, once: true })
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('scroll', close)
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
 
-      <div className="nav-tabs">
-        <a href="#features" className="nav-link">Feature</a>
-        <a href="#pricing"  className="nav-link">Pricing</a>
-        <a href="#faq"      className="nav-link">FAQs</a>
-        <div className="nav-affiliate">
-          <a href="#" className="nav-link">Affiliate</a>
-          <span className="nav-badge">30%</span>
+  const close = () => setMenuOpen(false)
+
+  return (
+    <>
+      <nav
+        className="nav"
+        id="nav"
+        style={scrolled ? GLASS_STYLE : undefined}
+      >
+        <a href="#" className="nav-brand">
+          <img className="nav-brand-icon" src={NAV_LOGO_ICON} alt="JobNova icon" />
+          <img className="nav-brand-wordmark" src={NAV_LOGO_WORDMARK} alt="JobNova" />
+        </a>
+
+        <div className="nav-tabs">
+          <a href="#features"     className="nav-link">Features</a>
+          <a href="#pricing"      className="nav-link">Pricing</a>
+          <a href="#testimonials" className="nav-link">Testimonials</a>
+          <a href="#faq"          className="nav-link">FAQs</a>
+          <div className="nav-affiliate">
+            <a href="#" className="nav-link">Affiliate</a>
+            <span className="nav-badge">30%</span>
+          </div>
+        </div>
+
+        <div className="nav-actions">
+          <a href="#" className="btn btn-dark">Find Talents</a>
+          <div className="nav-divider" />
+          <a href="/jobs" className="btn btn-ghost">Login</a>
+          <a href="/auth/login" className="btn btn-primary">
+            Sign Up
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
+        </div>
+
+        <button
+          className={`nav-hamburger${menuOpen ? ' is-open' : ''}`}
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(o => !o)}
+        >
+          <span /><span /><span />
+        </button>
+      </nav>
+
+      {/* Mobile drawer */}
+      <div className={`nav-mobile${menuOpen ? ' is-open' : ''}`} aria-hidden={!menuOpen}>
+        <div className="nav-mobile-links">
+          <a href="#features"     className="nav-mobile-link" onClick={close}>Features</a>
+          <a href="#pricing"      className="nav-mobile-link" onClick={close}>Pricing</a>
+          <a href="#testimonials" className="nav-mobile-link" onClick={close}>Testimonials</a>
+          <a href="#faq"          className="nav-mobile-link" onClick={close}>FAQs</a>
+          <div className="nav-mobile-affiliate">
+            <a href="#" className="nav-mobile-link" onClick={close}>Affiliate</a>
+            <span className="nav-badge">30%</span>
+          </div>
+        </div>
+        <div className="nav-mobile-actions">
+          <a href="/jobs"       className="btn btn-ghost nav-mobile-btn" onClick={close}>Login</a>
+          <a href="/auth/login" className="btn btn-primary nav-mobile-btn" onClick={close}>
+            Sign Up
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
         </div>
       </div>
 
-      <div className="nav-actions">
-        <a href="#" className="btn btn-dark">Find Talents</a>
-        <div className="nav-divider" />
-        <a href="/jobs" className="btn btn-ghost">Login</a>
-        <a href="#" className="btn btn-primary">
-          Sign Up
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </a>
-      </div>
-
-      <button className="nav-hamburger" aria-label="Menu">
-        <span /><span /><span />
-      </button>
-    </nav>
+      {/* Backdrop */}
+      {menuOpen && <div className="nav-overlay" onClick={close} aria-hidden="true" />}
+    </>
   )
 }

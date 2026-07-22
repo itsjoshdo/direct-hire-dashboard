@@ -24,16 +24,13 @@ import {
   UsageDetailButton
 } from '@/components/Buttons'
 import {
-  BriefcaseBusiness,
   Bot,
-  CircleUserRound,
-  CreditCard,
-  FileUser,
-  SlidersHorizontal,
-  HandCoins,
-  ChartNoAxesColumn,
+  Briefcase,
+  FileText,
+  Send,
   Settings,
-  LogOut
+  SlidersHorizontal,
+  User,
 } from 'lucide-react'
 
 // ── Types ──────────────────────────────────────────────────────────
@@ -45,11 +42,11 @@ type AutoApp = {
 
 // ── Data ───────────────────────────────────────────────────────────
 const JOBS: Job[] = [
-  { id: 1, match: 64, posted: '1h ago', applicants: 25, title: 'Web Application Developer', company: 'Backd Business Funding', companyColor: '#6366f1', location: 'Austin, TX', workMode: 'On-site', type: 'Full time', level: 'Mid Level', exp: '3+ yrs', salary: '$65k–$70k/yr', appliedDate: null, badges: [], saved: false },
-  { id: 2, match: 64, posted: '1h ago', applicants: 25, title: 'Web Application Developer', company: 'Backd Business Funding', companyColor: '#6366f1', location: 'Austin, TX / Milan, Lombardy, Italy', workMode: 'Hybrid', type: 'Full time', level: 'Mid Level', exp: '3+ yrs', salary: '$65k–$70k/yr', appliedDate: 'Nov 26, 2025', badges: ['Referral', 'Auto Applied'], saved: false },
-  { id: 3, match: 78, posted: '3h ago', applicants: 41, title: 'Senior Frontend Engineer', company: 'Linear', companyColor: '#5b5bd6', location: 'San Francisco, CA', workMode: 'Hybrid', type: 'Full time', level: 'Senior', exp: '5+ yrs', salary: '$140k–$180k/yr', appliedDate: null, badges: [], saved: true, hot: true },
-  { id: 4, match: 93, posted: '1h ago', applicants: 25, title: 'Web Application Developer', company: 'Cursor AI', companyColor: '#09090b', location: 'Lake Mary, FL / Milan, Lombardy, Italy', workMode: 'On-site', type: 'Internship', level: 'Entry–Mid', exp: '3+ yrs', salary: '$22–$25/hr', appliedDate: null, badges: ['Referral'], saved: true },
-  { id: 5, match: 96, posted: '30m ago', applicants: 12, title: 'AI Product Designer', company: 'Anthropic', companyColor: '#cc6c24', location: 'San Francisco, CA', workMode: 'Remote', type: 'Full time', level: 'Senior', exp: '4+ yrs', salary: '$160k–$200k/yr', appliedDate: null, badges: [], saved: false, hot: true },
+  { id: 1, match: 64, posted: '1h ago', applicants: 25, title: 'Web Application Developer', company: 'Backd Business Funding', companyColor: '#6366f1', companyLogoUrl: '/img/logos/marks/backd.png', location: 'Austin, TX', workMode: 'On-site', type: 'Full time', level: 'Mid Level', exp: '3+ yrs', salary: '$65k–$70k/yr', appliedDate: null, badges: [], saved: false },
+  { id: 2, match: 64, posted: '1h ago', applicants: 25, title: 'Web Application Developer', company: 'Backd Business Funding', companyColor: '#6366f1', companyLogoUrl: '/img/logos/marks/backd.png', location: 'Austin, TX / Milan, Lombardy, Italy', workMode: 'Hybrid', type: 'Full time', level: 'Mid Level', exp: '3+ yrs', salary: '$65k–$70k/yr', appliedDate: 'Nov 26, 2025', badges: ['Referral', 'Auto Applied'], saved: false },
+  { id: 3, match: 78, posted: '3h ago', applicants: 41, title: 'Senior Frontend Engineer', company: 'Linear', companyColor: '#5b5bd6', companyLogoUrl: '/img/logos/marks/linear.png', location: 'San Francisco, CA', workMode: 'Hybrid', type: 'Full time', level: 'Senior', exp: '5+ yrs', salary: '$140k–$180k/yr', appliedDate: null, badges: [], saved: true, hot: true },
+  { id: 4, match: 93, posted: '1h ago', applicants: 25, title: 'Web Application Developer', company: 'Cursor AI', companyColor: '#09090b', companyLogoUrl: '/img/logos/marks/cursor.png', location: 'Lake Mary, FL / Milan, Lombardy, Italy', workMode: 'On-site', type: 'Internship', level: 'Entry–Mid', exp: '3+ yrs', salary: '$22–$25/hr', appliedDate: null, badges: ['Referral'], saved: true },
+  { id: 5, match: 96, posted: '30m ago', applicants: 12, title: 'AI Product Designer', company: 'Anthropic', companyColor: '#cc6c24', companyLogoUrl: '/img/logos/marks/anthropic.png', location: 'San Francisco, CA', workMode: 'Remote', type: 'Full time', level: 'Senior', exp: '4+ yrs', salary: '$160k–$200k/yr', appliedDate: null, badges: [], saved: false, hot: true },
 ]
 
 const AUTO_APPS: AutoApp[] = [
@@ -61,23 +58,22 @@ const AUTO_APPS: AutoApp[] = [
 ]
 
 // ── Logo assets (same as landing page) ──────────────────────────────
-const FIG_LOGO_ICON = '/img/nav/logo_icon.png'
-const FIG_LOGO_WORDMARK = '/img/nav/logo_wordmark.png'
+const FIG_LOGO = '/img/nav/jobnova_logo.png'
 
 // ── Sidebar nav ────────────────────────────────────────────────────
-const NAV_MAIN = [
-  { label: 'Jobs',           active: true,  icon: <BriefcaseBusiness size={20} strokeWidth={1.9} />, fontClass: 'jb-nav-font-main' },
-  { label: 'Auto Apply',     active: false, icon: <Bot size={20} strokeWidth={1.9} />,               fontClass: 'jb-nav-font-main' },
-  { label: 'Profile',        active: false, icon: <CircleUserRound size={20} strokeWidth={1.9} />,   fontClass: 'jb-nav-font-main' },
-  { label: 'Resume',         active: false, icon: <FileUser size={20} strokeWidth={1.9} />,          fontClass: 'jb-nav-font-main' },
-  { label: 'Job Preference', active: false, icon: <SlidersHorizontal size={20} strokeWidth={1.9} />, fontClass: 'jb-nav-font-main' },
-]
-const NAV_USER_MENU = [
-  { label: 'Refer & Affiliate', icon: <HandCoins size={18} strokeWidth={1.9} /> },
-  { label: 'Usage',             icon: <ChartNoAxesColumn size={18} strokeWidth={1.9} /> },
-  { label: 'Setting',           icon: <Settings size={18} strokeWidth={1.9} /> },
-  { label: 'subscribtion',      icon: <CreditCard size={18} strokeWidth={1.9} /> },
-  { label: 'Log out',           icon: <LogOut size={18} strokeWidth={1.9} /> },
+// One icon set: lucide, which the rest of the app already uses (Features,
+// Subscription, the Nova chat). These were hand-pasted Element Plus paths in
+// two different styles — Jobs and Auto Apply were solid fills while the other
+// four were thin outlines, which is why the sidebar read as mixed packs.
+const NAV_ICON_SIZE = 16
+
+const NAV_MAIN: { label: string; active: boolean; icon: React.ReactNode; fontClass: string; badge?: string }[] = [
+  { label: 'Jobs',           active: true,  icon: <Briefcase size={NAV_ICON_SIZE} />,         fontClass: 'jb-nav-font-main' },
+  { label: 'Auto Apply',     active: false, icon: <Send size={NAV_ICON_SIZE} />,              fontClass: 'jb-nav-font-main', badge: '10' },
+  { label: 'Profile',        active: false, icon: <User size={NAV_ICON_SIZE} />,              fontClass: 'jb-nav-font-main' },
+  { label: 'Resume',         active: false, icon: <FileText size={NAV_ICON_SIZE} />,          fontClass: 'jb-nav-font-main' },
+  { label: 'Job Preference', active: false, icon: <SlidersHorizontal size={NAV_ICON_SIZE} />, fontClass: 'jb-nav-font-main' },
+  { label: 'Setting',        active: false, icon: <Settings size={NAV_ICON_SIZE} />,          fontClass: 'jb-nav-font-main' },
 ]
 
 // ── Helpers ────────────────────────────────────────────────────────
@@ -419,8 +415,7 @@ function fdropLabel(selected: Set<string>, fallback: string, map?: Record<string
 
 // ── Page ───────────────────────────────────────────────────────────
 export default function JobsPage() {
-  const [activeTab, setActiveTab] = useState<'recommend' | 'square'>('recommend')
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState<'recommend' | 'direct'>('recommend')
   const [searchQuery, setSearchQuery] = useState('')
   const [jobs, setJobs] = useState(JOBS)
   const [workModes, setWorkModes] = useState<Set<string>>(new Set())
@@ -470,61 +465,23 @@ export default function JobsPage() {
       {/* Sidebar */}
       <aside className="jb-sidebar">
         <a className="jb-brand" href="/">
-          <img className="nav-brand-icon" src={FIG_LOGO_ICON} alt="JobNova icon" />
-          <img className="nav-brand-wordmark" src={FIG_LOGO_WORDMARK} alt="JobNova" />
+          <img className="jb-brand-logo" src={FIG_LOGO} alt="JobNova" />
         </a>
         <nav className="jb-nav">
           {NAV_MAIN.map(item => (
             <a key={item.label} href="#" className={`jb-nav-item${item.active ? ' is-active' : ''} ${item.fontClass}`}>
               {item.icon}
               <span>{item.label}</span>
+              {item.badge && <span className="jb-nav-badge">{item.badge}</span>}
             </a>
           ))}
         </nav>
-        {/* Referral card */}
-        <div className="jb-refer-card">
-          <svg className="jb-refer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <div className="jb-refer-text">
-            <p className="jb-refer-title">Share JobNova with a friend</p>
-            <p className="jb-refer-sub">Get 500 credits each</p>
-          </div>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ flexShrink: 0, color: 'var(--color-text-second-2)' }}><polyline points="9 18 15 12 9 6"/></svg>
-        </div>
-
-        {/* User row with dropdown */}
-        <div className="jb-user-wrap">
-          <div className="jb-user-row" onClick={() => setUserMenuOpen(v => !v)}>
-            <div className="jb-user-av">N</div>
-            <div><p className="jb-user-name">Nova User</p><p className="jb-user-plan">Pro Plan</p></div>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ marginLeft: 'auto', color: 'var(--color-text-second-2)', transition: 'transform 0.2s', transform: userMenuOpen ? 'rotate(90deg)' : 'none' }}><polyline points="9 18 15 12 9 6"/></svg>
-          </div>
-          {userMenuOpen && (
-            <div className="jb-user-menu">
-              {NAV_USER_MENU.map(item => item.label === 'Log out' ? (
-                <button
-                  key={item.label}
-                  className="jb-user-menu-item"
-                  onClick={() => {
-                    setUserMenuOpen(false)
-                    window.location.href = '/'
-                  }}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </button>
-              ) : (
-                <a
-                  key={item.label}
-                  href={item.label === 'subscribtion' ? '/jobs/subscribtion' : '#'}
-                  className="jb-user-menu-item"
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Upgrade card — anchored to the bottom of the sidebar */}
+        <a className="jb-upgrade-card" href="/jobs/subscribtion">
+          <p className="jb-upgrade-title">Upgrade Your Plan</p>
+          <p className="jb-upgrade-sub">Boost your success rate now!</p>
+          <span className="jb-upgrade-btn">Subscription</span>
+        </a>
       </aside>
 
       {/* 内容区域：共享标题栏 + 下方双栏 */}
@@ -541,8 +498,8 @@ export default function JobsPage() {
                     label="Recommend Jobs"
                   />
                   <HeaderTabButton
-                    active={activeTab === 'square'}
-                    onClick={() => setActiveTab('square')}
+                    active={activeTab === 'direct'}
+                    onClick={() => setActiveTab('direct')}
                     label="Direct hire"
                   />
                 </div>
@@ -585,10 +542,10 @@ export default function JobsPage() {
           <main className="jb-main">
             {/* 固定筛选 + 仅列表滚动 */}
             <div className="jb-list">
-          {activeTab === 'recommend' ? (
+          {activeTab !== 'direct' ? (
           <>
           <div className="jb-filters">
-            {/* Row 1: Recommend = 搜索+排序；Direct hire = 搜索+Location（原排序位） */}
+            {/* Row 1: Recommend = 搜索+排序 */}
             <div className="jb-filter-row1">
               <div className={`jb-search${searchQuery ? ' is-filled' : ''}`}>
                 <svg className="jb-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -597,230 +554,166 @@ export default function JobsPage() {
                   <SearchClearButton onClick={() => setSearchQuery('')} />
                 )}
               </div>
-              {activeTab === 'recommend' ? (
-                <div className="jb-drop-wrap" data-jb-filter-drop="sort">
-                  <FilterDropdownButton
-                    open={openFilter === 'sort'}
-                    onClick={() => setOpenFilter(f => f === 'sort' ? null : 'sort')}
-                    className="jb-fdrop--sort"
-                  >
-                    {SORT_LABELS[sortBy]}
-                  </FilterDropdownButton>
-                  {openFilter === 'sort' && (
-                    <div className="jb-filter-panel jb-filter-panel--right">
-                      {(['recommended', 'match', 'recent'] as const).map(v => (
-                        <SortPanelItemButton key={v} selected={sortBy === v} onClick={() => { setSortBy(v); setOpenFilter(null) }}>
-                          {SORT_LABELS[v]}
-                        </SortPanelItemButton>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="jb-drop-wrap" data-jb-filter-drop="location">
-                  <FilterDropdownButton
-                    open={openFilter === 'location'}
-                    active={selectedLocations.size > 0}
-                    onClick={() => setOpenFilter(f => f === 'location' ? null : 'location')}
-                    className="jb-fdrop--sort"
-                  >
-                    {fdropLabel(selectedLocations, 'Location')}
-                  </FilterDropdownButton>
-                  {openFilter === 'location' && (
-                    <div className="jb-filter-panel jb-filter-panel--loc jb-filter-panel--right">
-                      <div className="jb-panel-label-row">
-                        <p className="jb-panel-label">Quick pick</p>
-                        <LocationResetIconButton onClick={() => { setSelectedLocations(new Set()); setLocSearch('') }} />
-                      </div>
-                      <div className="jb-loc-quick">
-                        {LOC_QUICK.map(r => (
-                          <LocationQuickPickButton key={r} active={selectedLocations.has(r)} onClick={() => toggleLocation(r)}>
-                            {r}
-                          </LocationQuickPickButton>
-                        ))}
-                      </div>
-                      <div className="jb-loc-combobox">
-                        <div className="jb-loc-input-area">
-                          {Array.from(selectedLocations).map(loc => (
-                            <span key={loc} className="jb-loc-inline-chip">
-                              {loc}
-                              <LocationChipRemoveButton onClick={e => { e.stopPropagation(); toggleLocation(loc) }} />
-                            </span>
-                          ))}
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ color: 'var(--color-text-second-2)', flexShrink: 0 }}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                          <input
-                            className="jb-loc-text-input"
-                            placeholder={selectedLocations.size === 0 ? 'Search city or country…' : ''}
-                            value={locSearch}
-                            onChange={e => setLocSearch(e.target.value)}
-                          />
-                          {locSearch && (
-                            <SearchClearButton onClick={() => setLocSearch('')} className="jb-loc-searchbox-clear" />
-                          )}
-                        </div>
-                        {locSearch && (
-                          <div className="jb-loc-dropdown">
-                            {LOC_ALL.filter(c => c.toLowerCase().includes(locSearch.toLowerCase())).map(city => (
-                              <LocationResultRowButton key={city} selected={selectedLocations.has(city)} onClick={() => { toggleLocation(city); setLocSearch('') }}>
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                                {city}
-                                {selectedLocations.has(city) && <svg className="jb-loc-check" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>}
-                              </LocationResultRowButton>
-                            ))}
-                            {LOC_ALL.filter(c => c.toLowerCase().includes(locSearch.toLowerCase())).length === 0 && (
-                              <p className="jb-loc-no-results">No cities found</p>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+              <div className="jb-drop-wrap" data-jb-filter-drop="sort">
+                <FilterDropdownButton
+                  open={openFilter === 'sort'}
+                  onClick={() => setOpenFilter(f => f === 'sort' ? null : 'sort')}
+                  className="jb-fdrop--sort"
+                >
+                  {SORT_LABELS[sortBy]}
+                </FilterDropdownButton>
+                {openFilter === 'sort' && (
+                  <div className="jb-filter-panel jb-filter-panel--right">
+                    {(['recommended', 'match', 'recent'] as const).map(v => (
+                      <SortPanelItemButton key={v} selected={sortBy === v} onClick={() => { setSortBy(v); setOpenFilter(null) }}>
+                        {SORT_LABELS[v]}
+                      </SortPanelItemButton>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Row 2: Recommend Jobs — Work Mode / Job Type / Level / Location + pills */}
-            {activeTab === 'recommend' && (
-              <div className="jb-filter-row2">
-                {/* Work Mode dropdown */}
-                <div className="jb-drop-wrap" data-jb-filter-drop="workmode">
-                  <FilterDropdownButton
-                    open={openFilter === 'workmode'}
-                    active={workModes.size > 0}
-                    onClick={() => setOpenFilter(f => f === 'workmode' ? null : 'workmode')}
-                  >
-                    {fdropLabel(workModes, 'Work Mode', WORK_MODE_DISPLAY)}
-                  </FilterDropdownButton>
-                  {openFilter === 'workmode' && (
-                    <div className="jb-filter-panel">
-                      <p className="jb-panel-label">Work Mode</p>
-                      {([['Remote', 'remote'], ['Hybrid', 'hybrid'], ['On-site', 'onsite']] as const).map(([label, key]) => (
-                        <FilterPanelOptionButton key={key} selected={workModes.has(key)} onClick={() => toggleMode(key)}>
-                          {label}
-                        </FilterPanelOptionButton>
+            {/* Row 2: Recommend — Work Mode / Job Type / Level / Location + pills */}
+            <div className="jb-filter-row2">
+              {/* Work Mode dropdown */}
+              <div className="jb-drop-wrap" data-jb-filter-drop="workmode">
+                <FilterDropdownButton
+                  open={openFilter === 'workmode'}
+                  active={workModes.size > 0}
+                  onClick={() => setOpenFilter(f => f === 'workmode' ? null : 'workmode')}
+                >
+                  {fdropLabel(workModes, 'Work Mode', WORK_MODE_DISPLAY)}
+                </FilterDropdownButton>
+                {openFilter === 'workmode' && (
+                  <div className="jb-filter-panel">
+                    <p className="jb-panel-label">Work Mode</p>
+                    {([['Remote', 'remote'], ['Hybrid', 'hybrid'], ['On-site', 'onsite']] as const).map(([label, key]) => (
+                      <FilterPanelOptionButton key={key} selected={workModes.has(key)} onClick={() => toggleMode(key)}>
+                        {label}
+                      </FilterPanelOptionButton>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="jb-filter-sep" />
+
+              {/* Job Type dropdown */}
+              <div className="jb-drop-wrap" data-jb-filter-drop="jobtype">
+                <FilterDropdownButton
+                  open={openFilter === 'jobtype'}
+                  active={jobTypes.size > 0}
+                  onClick={() => setOpenFilter(f => f === 'jobtype' ? null : 'jobtype')}
+                >
+                  {fdropLabel(jobTypes, 'Job Type')}
+                </FilterDropdownButton>
+                {openFilter === 'jobtype' && (
+                  <div className="jb-filter-panel">
+                    <p className="jb-panel-label">Job Type</p>
+                    {['Full-time', 'Contract', 'Part-time', 'Internship'].map(t => (
+                      <FilterPanelOptionButton key={t} selected={jobTypes.has(t)} onClick={() => toggleJobType(t)}>
+                        {t}
+                      </FilterPanelOptionButton>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Level dropdown */}
+              <div className="jb-drop-wrap" data-jb-filter-drop="level">
+                <FilterDropdownButton
+                  open={openFilter === 'level'}
+                  active={levels.size > 0}
+                  onClick={() => setOpenFilter(f => f === 'level' ? null : 'level')}
+                >
+                  {fdropLabel(levels, 'Level')}
+                </FilterDropdownButton>
+                {openFilter === 'level' && (
+                  <div className="jb-filter-panel">
+                    <p className="jb-panel-label">Level</p>
+                    {['Intern / New Grad', 'Entry-Mid', 'Mid', 'Senior', 'Lead', 'Director+'].map(l => (
+                      <FilterPanelOptionButton key={l} selected={levels.has(l)} onClick={() => toggleLevel(l)}>
+                        {l}
+                      </FilterPanelOptionButton>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Location（Recommend 原位：第二行） */}
+              <div className="jb-drop-wrap" data-jb-filter-drop="location">
+                <FilterDropdownButton
+                  open={openFilter === 'location'}
+                  active={selectedLocations.size > 0}
+                  onClick={() => setOpenFilter(f => f === 'location' ? null : 'location')}
+                >
+                  {fdropLabel(selectedLocations, 'Location')}
+                </FilterDropdownButton>
+                {openFilter === 'location' && (
+                  <div className="jb-filter-panel jb-filter-panel--loc jb-filter-panel--right">
+                    <div className="jb-panel-label-row">
+                      <p className="jb-panel-label">Quick pick</p>
+                      <LocationResetIconButton onClick={() => { setSelectedLocations(new Set()); setLocSearch('') }} />
+                    </div>
+                    <div className="jb-loc-quick">
+                      {LOC_QUICK.map(r => (
+                        <LocationQuickPickButton key={r} active={selectedLocations.has(r)} onClick={() => toggleLocation(r)}>
+                          {r}
+                        </LocationQuickPickButton>
                       ))}
                     </div>
-                  )}
-                </div>
-                <div className="jb-filter-sep" />
-
-                {/* Job Type dropdown */}
-                <div className="jb-drop-wrap" data-jb-filter-drop="jobtype">
-                  <FilterDropdownButton
-                    open={openFilter === 'jobtype'}
-                    active={jobTypes.size > 0}
-                    onClick={() => setOpenFilter(f => f === 'jobtype' ? null : 'jobtype')}
-                  >
-                    {fdropLabel(jobTypes, 'Job Type')}
-                  </FilterDropdownButton>
-                  {openFilter === 'jobtype' && (
-                    <div className="jb-filter-panel">
-                      <p className="jb-panel-label">Job Type</p>
-                      {['Full-time', 'Contract', 'Part-time', 'Internship'].map(t => (
-                        <FilterPanelOptionButton key={t} selected={jobTypes.has(t)} onClick={() => toggleJobType(t)}>
-                          {t}
-                        </FilterPanelOptionButton>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Level dropdown */}
-                <div className="jb-drop-wrap" data-jb-filter-drop="level">
-                  <FilterDropdownButton
-                    open={openFilter === 'level'}
-                    active={levels.size > 0}
-                    onClick={() => setOpenFilter(f => f === 'level' ? null : 'level')}
-                  >
-                    {fdropLabel(levels, 'Level')}
-                  </FilterDropdownButton>
-                  {openFilter === 'level' && (
-                    <div className="jb-filter-panel">
-                      <p className="jb-panel-label">Level</p>
-                      {['Intern / New Grad', 'Entry-Mid', 'Mid', 'Senior', 'Lead', 'Director+'].map(l => (
-                        <FilterPanelOptionButton key={l} selected={levels.has(l)} onClick={() => toggleLevel(l)}>
-                          {l}
-                        </FilterPanelOptionButton>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Location（Recommend 原位：第二行） */}
-                <div className="jb-drop-wrap" data-jb-filter-drop="location">
-                  <FilterDropdownButton
-                    open={openFilter === 'location'}
-                    active={selectedLocations.size > 0}
-                    onClick={() => setOpenFilter(f => f === 'location' ? null : 'location')}
-                  >
-                    {fdropLabel(selectedLocations, 'Location')}
-                  </FilterDropdownButton>
-                  {openFilter === 'location' && (
-                    <div className="jb-filter-panel jb-filter-panel--loc jb-filter-panel--right">
-                      <div className="jb-panel-label-row">
-                        <p className="jb-panel-label">Quick pick</p>
-                        <LocationResetIconButton onClick={() => { setSelectedLocations(new Set()); setLocSearch('') }} />
-                      </div>
-                      <div className="jb-loc-quick">
-                        {LOC_QUICK.map(r => (
-                          <LocationQuickPickButton key={r} active={selectedLocations.has(r)} onClick={() => toggleLocation(r)}>
-                            {r}
-                          </LocationQuickPickButton>
+                    <div className="jb-loc-combobox">
+                      <div className="jb-loc-input-area">
+                        {Array.from(selectedLocations).map(loc => (
+                          <span key={loc} className="jb-loc-inline-chip">
+                            {loc}
+                            <LocationChipRemoveButton onClick={e => { e.stopPropagation(); toggleLocation(loc) }} />
+                          </span>
                         ))}
-                      </div>
-                      <div className="jb-loc-combobox">
-                        <div className="jb-loc-input-area">
-                          {Array.from(selectedLocations).map(loc => (
-                            <span key={loc} className="jb-loc-inline-chip">
-                              {loc}
-                              <LocationChipRemoveButton onClick={e => { e.stopPropagation(); toggleLocation(loc) }} />
-                            </span>
-                          ))}
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ color: 'var(--color-text-second-2)', flexShrink: 0 }}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                          <input
-                            className="jb-loc-text-input"
-                            placeholder={selectedLocations.size === 0 ? 'Search city or country…' : ''}
-                            value={locSearch}
-                            onChange={e => setLocSearch(e.target.value)}
-                          />
-                          {locSearch && (
-                            <SearchClearButton onClick={() => setLocSearch('')} className="jb-loc-searchbox-clear" />
-                          )}
-                        </div>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ color: 'var(--color-text-second-2)', flexShrink: 0 }}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input
+                          className="jb-loc-text-input"
+                          placeholder={selectedLocations.size === 0 ? 'Search city or country…' : ''}
+                          value={locSearch}
+                          onChange={e => setLocSearch(e.target.value)}
+                        />
                         {locSearch && (
-                          <div className="jb-loc-dropdown">
-                            {LOC_ALL.filter(c => c.toLowerCase().includes(locSearch.toLowerCase())).map(city => (
-                              <LocationResultRowButton key={city} selected={selectedLocations.has(city)} onClick={() => { toggleLocation(city); setLocSearch('') }}>
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                                {city}
-                                {selectedLocations.has(city) && <svg className="jb-loc-check" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>}
-                              </LocationResultRowButton>
-                            ))}
-                            {LOC_ALL.filter(c => c.toLowerCase().includes(locSearch.toLowerCase())).length === 0 && (
-                              <p className="jb-loc-no-results">No cities found</p>
-                            )}
-                          </div>
+                          <SearchClearButton onClick={() => setLocSearch('')} className="jb-loc-searchbox-clear" />
                         )}
                       </div>
+                      {locSearch && (
+                        <div className="jb-loc-dropdown">
+                          {LOC_ALL.filter(c => c.toLowerCase().includes(locSearch.toLowerCase())).map(city => (
+                            <LocationResultRowButton key={city} selected={selectedLocations.has(city)} onClick={() => { toggleLocation(city); setLocSearch('') }}>
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                              {city}
+                              {selectedLocations.has(city) && <svg className="jb-loc-check" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>}
+                            </LocationResultRowButton>
+                          ))}
+                          {LOC_ALL.filter(c => c.toLowerCase().includes(locSearch.toLowerCase())).length === 0 && (
+                            <p className="jb-loc-no-results">No cities found</p>
+                          )}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-
-                <TogglePillButton
-                  active={manualOnly}
-                  onClick={() => setManualOnly(v => !v)}
-                  className="jb-fpill jb-fpill--manual"
-                  style={{ marginLeft: 'auto', flexShrink: 0 }}
-                >
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                  Manual apply
-                </TogglePillButton>
-                <TogglePillButton active={referralOnly} onClick={() => setReferralOnly(v => !v)} className="jb-fpill jb-fpill--referral" style={{ flexShrink: 0 }}>
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  Referral only
-                </TogglePillButton>
+                  </div>
+                )}
               </div>
-            )}
+
+              <TogglePillButton
+                active={manualOnly}
+                onClick={() => setManualOnly(v => !v)}
+                className="jb-fpill jb-fpill--manual"
+                style={{ marginLeft: 'auto', flexShrink: 0 }}
+              >
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Manual apply
+              </TogglePillButton>
+              <TogglePillButton active={referralOnly} onClick={() => setReferralOnly(v => !v)} className="jb-fpill jb-fpill--referral" style={{ flexShrink: 0 }}>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Referral only
+              </TogglePillButton>
+            </div>
           </div>
 
               <div className="jb-list-scroll">
@@ -833,9 +726,9 @@ export default function JobsPage() {
             </div>
           </main>
 
-          {/* 右侧栏：固定宽度，位于共享标题栏下方 */}
+          {/* 右侧栏：固定宽度，位于共享标题栏下方。Recommend 显示 Auto Apply；Direct hire 显示 CTA */}
           <aside className="jb-panel">
-            {activeTab === 'recommend' ? <AutoApplyPanel /> : <DirectHireCta />}
+            {activeTab === 'direct' ? <DirectHireCta /> : <AutoApplyPanel />}
           </aside>
         </div>
       </section>

@@ -35,7 +35,16 @@ export type DirectHireSignal = {
 // In production this comes from auth + the Job Preferences onboarding.
 export const CURRENT_USER = {
   id: 'user_nova_001',
-  isPro: true,
+  /** Entitlement — stands in for a flag the server sends.
+   *
+   *  False by default because the rest of the dashboard already presents this
+   *  user as Free: the credit popover says "Free", the right rail says they're
+   *  out of credit, and the sidebar pushes Upgrade. Direct Hire is paid, so the
+   *  gated state is the consistent one.
+   *
+   *  For demos, `?pro=1` on /jobs flips this without editing code — see
+   *  DirectHireBoard. */
+  isPro: false,
   /** Pre-fills the location filter; the user can still edit it. */
   onboardingLocation: 'New York, NY',
   /** Top-level Job Preference categories — drives which signals are relevant. */
@@ -53,10 +62,19 @@ export const POSTED_OPTIONS: { label: string; days: number }[] = [
   { label: 'Last 14 days', days: 14 },
 ]
 
-export type SortKey = 'best' | 'recent'
-export const SORT_LABELS: Record<SortKey, string> = {
-  best: 'Best Match',
-  recent: 'Most Recent',
+/**
+ * Ranking for the signal feed. Values BOTH freshness and match strength:
+ * replying to a fresh post fast is the edge, but a strong match still matters.
+ * Recency decays linearly to 0 across a 14-day window; the weights lean slightly
+ * toward recency. Tune the two weights here.
+ *
+ * This is the feed's only order — the sort control (Top signals / Most Recent /
+ * Best Match) was removed, so there's nothing to switch between.
+ */
+export function blendScore(s: DirectHireSignal): number {
+  const recency = Math.max(0, 1 - s.postedDaysAgo / 14) // 1 = today … 0 at 14d+
+  const match = (s.matchScore ?? 0) / 100
+  return 0.55 * recency + 0.45 * match
 }
 
 // ── Contact-click tracking ───────────────────────────────────────────
@@ -88,6 +106,96 @@ export function trackContactClick(event: ContactClickEvent): void {
 //    intentionally off-list to show personalization)
 //  • locations are NY-metro / Remote, with SF + an old post to show
 //    location + recency filtering in action.
+// ── Sample signals — shown before LinkedIn is connected ──────────────
+//
+// A new user has no crawled signals yet, so the feed would be empty and the
+// feature would look worthless. These stand in to show the shape of the value.
+//
+// Deliberately fictional: no real company names, no invented people, no
+// LinkedIn URLs. Naming a real company as hiring right now — to someone who
+// hasn't connected anything — would be asserting something untrue about them,
+// and no badge really undoes that. Generic employer descriptors carry the same
+// value story without the claim. Always render these with `locked` so they get
+// the sample treatment and every action routes to the connect flow.
+export const SAMPLE_SIGNALS: DirectHireSignal[] = [
+  {
+    id: 'sample_001',
+    hiringManagerName: 'Hiring Manager',
+    hiringManagerTitle: 'Head of Design',
+    hiringManagerPhotoUrl: null,
+    companyName: 'Design-led startup',
+    companyInitials: 'D',
+    companyColor: '#7c3aed',
+    jobTitle: 'Senior Product Designer',
+    location: 'New York, NY',
+    postedAt: 'Today',
+    postedDaysAgo: 0,
+    linkedInPostUrl: '',
+    postPreview:
+      'An example of what you\'ll see: a hiring manager posting that they\'re looking for a senior product designer to own the core experience end to end — before the role reaches a job board.',
+    matchScore: 91,
+    categories: ['Product Design', 'Product'],
+    source: 'LinkedIn',
+  },
+  {
+    id: 'sample_002',
+    hiringManagerName: 'Hiring Manager',
+    hiringManagerTitle: 'Engineering Lead',
+    hiringManagerPhotoUrl: null,
+    companyName: 'Growth-stage SaaS',
+    companyInitials: 'G',
+    companyColor: '#2563eb',
+    jobTitle: 'Senior Frontend Engineer',
+    location: 'Remote (US)',
+    postedAt: 'Today',
+    postedDaysAgo: 0,
+    linkedInPostUrl: '',
+    postPreview:
+      'An example of what you\'ll see: an engineering lead describing the frontend engineer they want to hire, and inviting people to reach out to them directly.',
+    matchScore: 86,
+    categories: ['Engineering'],
+    source: 'LinkedIn',
+  },
+  {
+    id: 'sample_003',
+    hiringManagerName: 'Hiring Manager',
+    hiringManagerTitle: 'Head of AI',
+    hiringManagerPhotoUrl: null,
+    companyName: 'Applied AI lab',
+    companyInitials: 'A',
+    companyColor: '#0d9488',
+    jobTitle: 'AI Product Engineer',
+    location: 'Remote (US)',
+    postedAt: '1d ago',
+    postedDaysAgo: 1,
+    linkedInPostUrl: '',
+    postPreview:
+      'An example of what you\'ll see: a team lead building a new product pod and hiring the engineer to work alongside them on it.',
+    matchScore: 83,
+    categories: ['AI', 'Engineering'],
+    source: 'LinkedIn',
+  },
+  {
+    id: 'sample_004',
+    hiringManagerName: 'Hiring Manager',
+    hiringManagerTitle: 'VP of Product',
+    hiringManagerPhotoUrl: null,
+    companyName: 'Product-first company',
+    companyInitials: 'P',
+    companyColor: '#c2410c',
+    jobTitle: 'Product Manager',
+    location: 'New York, NY',
+    postedAt: '1d ago',
+    postedDaysAgo: 1,
+    linkedInPostUrl: '',
+    postPreview:
+      'An example of what you\'ll see: a product leader hiring someone to own a 0-to-1 line, posted to their feed rather than a careers page.',
+    matchScore: 79,
+    categories: ['Product'],
+    source: 'LinkedIn',
+  },
+]
+
 export const DIRECT_HIRE_SIGNALS: DirectHireSignal[] = [
   {
     id: 'signal_001',
@@ -288,22 +396,28 @@ export const DIRECT_HIRE_SIGNALS: DirectHireSignal[] = [
 // ── Filtering ────────────────────────────────────────────────────────
 export type SignalFilters = {
   query: string
-  location: string
+  locations: Set<string> // multi-select, matching the Recommend tab's location dropdown
   category: string // one of CATEGORY_OPTIONS
   postedDays: number
-  sort: SortKey
 }
 
-/** True if the signal's location satisfies the (editable) location filter. */
-function matchesLocation(signalLocation: string, filter: string): boolean {
-  const f = filter.trim().toLowerCase()
-  if (!f) return true
+// Broad quick-pick regions have no geo mapping in the mock data, so selecting
+// one should widen the view, never hide results (mirrors the Recommend tab,
+// where the location filter is non-destructive).
+const BROAD_REGIONS = new Set(['United States', 'Canada', 'United Kingdom', 'Europe', 'Asia Pacific'])
+
+/** True if the signal's location satisfies ANY of the selected locations. */
+function matchesLocations(signalLocation: string, locations: Set<string>): boolean {
+  if (locations.size === 0) return true
   const loc = signalLocation.toLowerCase()
   if (loc.includes('remote')) return true // remote roles match any location
-  // Match on the city token and the region/state token, e.g. "New York, NY".
-  const [city, region] = f.split(',').map(s => s.trim()).filter(Boolean)
-  if (city && loc.includes(city)) return true
-  if (region && loc.includes(region)) return true
+  for (const f of locations) {
+    if (BROAD_REGIONS.has(f)) return true
+    // Match on the city token and the region/state token, e.g. "New York, NY".
+    const [city, region] = f.toLowerCase().split(',').map(s => s.trim()).filter(Boolean)
+    if (city && loc.includes(city)) return true
+    if (region && loc.includes(region)) return true
+  }
   return false
 }
 
@@ -323,7 +437,7 @@ export function filterSignals(
     // Explicit category filter
     if (filters.category !== 'All categories' && !s.categories.includes(filters.category)) return false
     // Location
-    if (!matchesLocation(s.location, filters.location)) return false
+    if (!matchesLocations(s.location, filters.locations)) return false
     // Free-text search across role, company, manager
     if (q) {
       const hay = `${s.jobTitle} ${s.companyName} ${s.hiringManagerName}`.toLowerCase()
@@ -332,11 +446,8 @@ export function filterSignals(
     return true
   })
 
-  result.sort((a, b) => {
-    if (filters.sort === 'recent') return a.postedDaysAgo - b.postedDaysAgo
-    // Best match: higher score first; signals without a score sink to the bottom
-    return (b.matchScore ?? -1) - (a.matchScore ?? -1)
-  })
+  // Freshness + match strength, blended — see blendScore.
+  result.sort((a, b) => blendScore(b) - blendScore(a))
 
   return result
 }

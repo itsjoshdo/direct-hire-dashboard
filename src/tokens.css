@@ -44,8 +44,14 @@
   --palette-surface:    var(--palette-white);   /* alias — identical to white */
   --palette-surface-muted:  #f4f4f5;
   --palette-surface-subtle: #fafafa;
+  --palette-surface-alt:    #eceef2;   /* alternating section tint (landing) */
   --palette-bg:         #f9fafb;
-  --palette-bg-light:   #f6fee2;
+  /* Opaque twins of the lime tints, flattened on white. Translucent tints
+     composite with whatever is behind them — the sidebar sits on white and the
+     content area on --palette-bg, so the *same* tint renders as two different
+     colours. Surfaces that must match across backdrops use these instead. */
+  --palette-bg-light:   #f6fee1;   /* = 12% lime on white */
+  --palette-bg-lime:    #e6fdb0;   /* = 32% lime on white */
 
   /* State — Green (remote / success) */
   --palette-green-700:  #15803d;
@@ -93,11 +99,20 @@
   --color-surface:        var(--palette-surface);        /* card / panel bg         */
   --color-surface-muted:  var(--palette-surface-muted);  /* slightly off-white bg   */
   --color-surface-subtle: var(--palette-surface-subtle); /* near-white / chat bg    */
+  --color-surface-alt:    var(--palette-surface-alt);    /* alternating section tint */
   --color-nav-bg:         rgba(255, 255, 255, 0.85);     /* frosted-glass nav       */
 
   /* ── Color / Background ───────────────── */
   --color-bg:             var(--palette-bg);          /* page background        */
-  --color-bg-light:       var(--palette-bg-light);    /* brand-tinted surface   */
+  /* Two brand-tinted levels, and only two. Reach for:
+     - bg-selected  → a surface that is persistently active/branded
+                      (active nav item, onboarding banner, connect note)
+     - bg-light     → badges, tags, pills and hover states, which must read
+                      quieter than a selection or the scale means nothing
+     Both are opaque; use the --color-main-tint-* alphas only for effects
+     (rings, glows, gradients) that sit on a known background. */
+  --color-bg-light:       var(--palette-bg-light);    /* badges / tags / hover  */
+  --color-bg-selected:    var(--palette-bg-lime);     /* selected surface       */
   --color-bg-neutral:     var(--palette-gray-50);     /* neutral light surface  */
 
   /* ── Color / Text ─────────────────────── */
@@ -193,22 +208,27 @@
   --color-overlay-08:     rgba(0, 0, 0, 0.08);        /* ghost active / badge bg */
   --color-overlay-12:     rgba(21, 22, 20, 0.12);     /* seg count on active tab */
   --color-overlay-32:     rgba(0, 0, 0, 0.32);        /* modal backdrop          */
+  --color-overlay-45:     rgba(0, 0, 0, 0.45);        /* modal backdrop, no blur */
 
   /* ── Color / Live ring ────────────────── */
   --color-live-ring:      rgba(34, 197, 94, 0.25);    /* online pulse ring      */
 
   /* ── Color / Brand Green Tints ────────── */
-  --color-main-tint-xs:  rgba(173, 245, 0,  0.06);   /* nav item hover         */
-  --color-main-tint-sm:  rgba(176, 249, 14, 0.12);   /* nav item active / chip */
-  --color-main-tint-md:  rgba(176, 249, 14, 0.18);   /* JS sort active bg      */
-  --color-main-tint-glow:rgba(176, 248, 9,  0.07);   /* feature glow           */
+  /* Every lime below is mixed from --palette-lime-400, so the scale can't drift
+     from the accent again. It had: tint-xs was rgb(173,245,0) and tint-sm/md
+     rgb(176,249,14) — neither is #b0f809, so "the brand lime" quietly meant
+     three different colours depending on which token you reached for. */
+  --color-main-tint-xs:  color-mix(in srgb, var(--palette-lime-400) 6%,  transparent);  /* nav item hover         */
+  --color-main-tint-sm:  color-mix(in srgb, var(--palette-lime-400) 12%, transparent);  /* surface tint / chip    */
+  --color-main-tint-md:  color-mix(in srgb, var(--palette-lime-400) 18%, transparent);  /* JS sort active bg      */
+  --color-main-tint-glow:color-mix(in srgb, var(--palette-lime-400) 7%,  transparent);  /* feature glow           */
 
   /* ── Color / Brand Green Alpha (animations) ── */
-  --color-main-alpha-15: rgba(176, 248, 9,  0.15);   /* nova av bg             */
-  --color-main-alpha-20: rgba(176, 249, 14, 0.20);   /* pulse glow mid         */
-  --color-main-alpha-25: rgba(176, 249, 14, 0.25);   /* pulse glow             */
-  --color-main-alpha-30: rgba(176, 248, 9,  0.30);   /* nova av border / ring  */
-  --color-main-alpha-35: rgba(176, 249, 14, 0.35);   /* pulse ring strong      */
+  --color-main-alpha-15: color-mix(in srgb, var(--palette-lime-400) 15%, transparent);  /* nova av bg             */
+  --color-main-alpha-20: color-mix(in srgb, var(--palette-lime-400) 20%, transparent);  /* pulse glow mid         */
+  --color-main-alpha-25: color-mix(in srgb, var(--palette-lime-400) 25%, transparent);  /* pulse glow             */
+  --color-main-alpha-30: color-mix(in srgb, var(--palette-lime-400) 30%, transparent);  /* nova av border / ring  */
+  --color-main-alpha-35: color-mix(in srgb, var(--palette-lime-400) 35%, transparent);  /* pulse ring strong      */
 
 
   /* ─────────────────────────────────────────

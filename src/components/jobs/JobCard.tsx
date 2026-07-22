@@ -1,14 +1,47 @@
+'use client'
 import type React from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Job } from './types'
 
-function CompanyAvatar({ name, color, size = 36 }: { name: string; color: string; size?: number }) {
+function CompanyAvatar({
+  name,
+  color,
+  size = 36,
+  logoUrl,
+}: { name: string; color: string; size?: number; logoUrl?: string | null }) {
+  const [imgError, setImgError] = useState(false)
   const initials = name.split(' ').slice(0, 2).map(w => w[0]).join('')
+  const showLogo = !!logoUrl && !imgError
+
   return (
-    <div className="jb-co-av" style={{ '--co': color, '--sz': `${size}px` } as React.CSSProperties}>
-      {initials}
+    <div
+      className={`jb-co-av${showLogo ? ' jb-co-av--logo' : ''}`}
+      style={{ '--co': color, '--sz': `${size}px` } as React.CSSProperties}
+    >
+      {showLogo ? (
+        // alt="" — the company name is rendered next to this, so announcing it
+        // again would just be noise.
+        <img
+          className="jb-co-av-img"
+          src={logoUrl as string}
+          alt=""
+          loading="lazy"
+          onError={() => setImgError(true)}
+        />
+      ) : (
+        initials
+      )}
     </div>
   )
 }
+
+/** Hold after the ring lands fully in view before filling it. Playing on the
+ *  exact frame it appears means the fill happens mid-scroll and the user never
+ *  sees it. */
+const RING_PLAY_DELAY_MS = 250
+/** Keep the trigger point clear of the bottom edge, so the ring is properly on
+ *  screen — not just technically touching the viewport — before it plays. */
+const RING_ROOT_MARGIN = '0px 0px -72px 0px'
 
 export type JobCardMatchTier = 'low' | 'mid' | 'high' | 'elite'
 
@@ -19,15 +52,52 @@ export function getJobCardMatchTier(match: number): JobCardMatchTier {
   return 'low'
 }
 
-export function MatchRing({ pct, tier, compact = false }: { pct: number; tier: JobCardMatchTier; compact?: boolean }) {
-  const radius = compact ? 20 : 28
-  const stroke = compact ? 6 : 8
+export function MatchRing({ pct, tier }: { pct: number; tier: JobCardMatchTier }) {
+  const radius = 28
+  const stroke = 8
   const size = radius * 2 + stroke
   const circumference = 2 * Math.PI * radius
   const dashOffset = circumference * (1 - pct / 100)
 
+  // Fill once, when the ring scrolls into view. The observer lives here rather
+  // than in the page-level ScrollObserver because cards mount after the board's
+  // loading delay and remount on every filter change — a one-shot querySelectorAll
+  // at page load would miss them.
+  const ref = useRef<HTMLDivElement>(null)
+  const [played, setPlayed] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+
+    const io = new IntersectionObserver(
+      entries => {
+        if (entries[0].isIntersecting) {
+          if (timer) return // already counting down
+          timer = setTimeout(() => {
+            setPlayed(true)
+            io.disconnect() // play once; don't replay on scroll-back
+          }, RING_PLAY_DELAY_MS)
+        } else if (timer) {
+          // Scrolled past before the delay elapsed — cancel rather than spend
+          // the single play on a ring that's no longer on screen.
+          clearTimeout(timer)
+          timer = undefined
+        }
+      },
+      // threshold 1 = the whole ring is inside the (bottom-inset) viewport
+      { threshold: 1, rootMargin: RING_ROOT_MARGIN },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      if (timer) clearTimeout(timer)
+    }
+  }, [])
+
   return (
-    <div className={`jb-ring${compact ? ' jb-ring--compact' : ''}`}>
+    <div ref={ref} className={`jb-ring${played ? ' is-played' : ''}`}>
       <svg className="jb-ring-svg" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle
           className={`jb-ring-track jb-ring-track--${tier}`}
@@ -109,7 +179,7 @@ export default function JobCard({ job, onSave }: JobCardProps) {
       {/* Header: company avatar + name/title | match ring */}
       <div className="jb-card-hd">
         <div className="jb-card-hd-left">
-          <CompanyAvatar name={job.company} color={job.companyColor} size={46} />
+          <CompanyAvatar name={job.company} color={job.companyColor} size={46} logoUrl={job.companyLogoUrl} />
           <div className="jb-card-hd-info">
             <p className="jb-co">{job.company}</p>
             <h3 className="jb-title">{job.title}</h3>

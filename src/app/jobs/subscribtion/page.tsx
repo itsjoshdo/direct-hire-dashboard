@@ -19,8 +19,7 @@ import {
 
 type Billing = 'monthly' | 'quarterly'
 
-const FIG_LOGO_ICON = '/img/nav/logo_icon.png'
-const FIG_LOGO_WORDMARK = '/img/nav/logo_wordmark.png'
+const FIG_LOGO = '/img/nav/jobnova_logo.png'
 
 const checkSrc = '/img/Check.svg'
 const AVAILABLE_PLANS = [
@@ -106,8 +105,7 @@ export default function SubscribtionPage() {
     <div className="jb-layout">
       <aside className="jb-sidebar">
         <div className="jb-brand">
-          <img className="nav-brand-icon" src={FIG_LOGO_ICON} alt="JobNova icon" />
-          <img className="nav-brand-wordmark" src={FIG_LOGO_WORDMARK} alt="JobNova" />
+          <img className="jb-brand-logo" src={FIG_LOGO} alt="JobNova" />
         </div>
 
         <nav className="jb-nav">

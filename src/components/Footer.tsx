@@ -1,8 +1,15 @@
+'use client'
+
+import { useState } from 'react'
+
+const CONTACT_EMAIL = 'libaedugroup@gmail.com'
+
 const social = [
-  { href: '#', src: '/img/footer/social/twitter.svg', alt: 'Twitter' },
-  { href: '#', src: '/img/footer/social/facebook.svg', alt: 'Facebook' },
-  { href: '#', src: '/img/footer/social/instagram.svg', alt: 'Instagram' },
-  { href: '#', src: '/img/footer/social/linkedin.svg', alt: 'LinkedIn' },
+  { href: 'https://x.com/jobnova_ai', src: '/img/footer/social/twitter.svg', alt: 'X' },
+  { href: 'https://www.facebook.com/profile.php?id=61576939645142&sk=about', src: '/img/footer/social/facebook.svg', alt: 'Facebook' },
+  { href: 'https://www.instagram.com/jobnova_ai', src: '/img/footer/social/instagram.svg', alt: 'Instagram' },
+  { href: 'https://www.linkedin.com/company/11186113', src: '/img/footer/social/linkedin.svg', alt: 'LinkedIn' },
+  { href: 'https://www.tiktok.com/@jobnova.ai', src: '/img/footer/social/tiktok.svg', alt: 'TikTok' },
 ]
 
 const FOOTER_LOGO_ICON = '/img/footer/logo_icon.png'
@@ -10,9 +17,17 @@ const FOOTER_LOGO_WORDMARK = '/img/footer/logo_wordmark.png'
 const FOOTER_HELP_QR = '/img/footer/help_qr.png'
 
 export default function Footer() {
+  const [copied, setCopied] = useState(false)
+
+  const copyEmail = () => {
+    navigator.clipboard.writeText(CONTACT_EMAIL)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1600)
+  }
+
   return (
     <footer className="footer">
-      <div className="footer-top">
+      <div className="footer-top scroll-fade">
 
         <div className="footer-brand">
           <img src={FOOTER_LOGO_ICON} alt="JobNova icon" width={48} height={48} />
@@ -23,7 +38,17 @@ export default function Footer() {
           <p className="footer-col-title">Address</p>
           <p className="footer-col-body">1055 N Capitol Ave,<br />San Jose, CA, 95133</p>
           <p className="footer-col-title" style={{ marginTop: 24 }}>Contact</p>
-          <p className="footer-col-body">support@jobnova.ai</p>
+          <span className="footer-contact-wrap">
+            <button
+              type="button"
+              className="footer-col-body footer-contact-email"
+              onClick={copyEmail}
+              aria-label="Copy email address to clipboard"
+            >
+              {CONTACT_EMAIL}
+            </button>
+            <span className={`footer-copied-badge${copied ? ' is-visible' : ''}`}>Copied!</span>
+          </span>
         </div>
 
         <div className="footer-col">
@@ -31,6 +56,7 @@ export default function Footer() {
           <nav className="footer-nav">
             <a href="#features">Feature</a>
             <a href="#pricing">Pricing</a>
+            <a href="#testimonials">Testimonials</a>
             <a href="#faq">FAQs</a>
             <a href="#">Affiliate 30%</a>
           </nav>
@@ -52,7 +78,7 @@ export default function Footer() {
       <div className="footer-bottom">
         <div className="footer-social">
           {social.map((s) => (
-            <a key={s.alt} href={s.href} aria-label={s.alt}>
+            <a key={s.alt} href={s.href} aria-label={s.alt} target="_blank" rel="noopener noreferrer">
               <img src={s.src} alt={s.alt} width={24} height={24} />
             </a>
           ))}
