@@ -44,9 +44,11 @@ export default function Nav() {
   return (
     <>
       <nav
-        className="nav"
+        className={`nav${menuOpen ? ' is-menu-open' : ''}`}
         id="nav"
-        style={scrolled ? GLASS_STYLE : undefined}
+        /* Open drawer wins over the scrolled glass so the header row matches
+           the drawer's sheet exactly — see .nav.is-menu-open. */
+        style={scrolled && !menuOpen ? GLASS_STYLE : undefined}
       >
         <a href="#" className="nav-brand">
           <img className="nav-brand-icon" src={NAV_LOGO_ICON} alt="JobNova icon" />

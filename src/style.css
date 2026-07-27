@@ -287,6 +287,23 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .nav-hamburger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* ── Mobile menu drawer ── */
+/* While the drawer is open the nav *is* the drawer's header row: same surface,
+   no border or shadow between them, so the logo + close button sit on one
+   continuous white sheet instead of being dimmed by .nav-overlay behind them.
+   Values must stay in sync with .nav-mobile below or a seam appears at 75px. */
+.nav.is-menu-open {
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom-color: transparent;
+  box-shadow: none;
+  /* Snap to white instead of easing through the base 0.3s background fade —
+     mid-fade the half-applied white sits over .nav-overlay and the header row
+     reads grey for a beat. Closing still eases out (the base rule's transition
+     applies again once the class is gone). */
+  transition: none;
+}
+
 .nav-mobile {
   display: flex;
   flex-direction: column;
@@ -361,6 +378,15 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   inset: 0;
   z-index: 98;
   background: rgba(0, 0, 0, 0.2);
+  /* Held transparent until the drawer has finished fading in: the panel is
+     translucent while it animates, so a dim that lands early shows *through*
+     it and the whole menu greys over before settling to white. */
+  animation: nav-overlay-in 0.2s ease 0.25s both;
+}
+
+@keyframes nav-overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* ─────────────────────────────────────────
@@ -3083,6 +3109,13 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   .nav-hamburger { display: none; }
   .nav-mobile    { display: none; }
   .nav-overlay   { display: none; }
+  /* Drawer is gone up here, so drop its header styling too (covers resizing
+     the window while the menu is open). */
+  .nav.is-menu-open {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 @media (min-width: 1200px) {
   .nav-tabs      { gap: 36px; }
